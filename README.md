@@ -18,7 +18,8 @@ Content Site Web/
     01.jpg, 02.mp4, …         ← photos et vidéos du carrousel, dans l'ordre des noms
 ```
 
-- La première photo (par ordre de nom) sert de couverture. Pour choisir l'ordre,
+- Le premier fichier (par ordre de nom) sert de couverture : c'est elle qui
+  s'affiche dans la liste des prestations et en fond de l'accueil. Pour choisir l'ordre,
   numéroter les fichiers : `01`, `02`, … JPEG, PNG, WebP et HEIC (iPhone) sont acceptés.
 - Les vidéos (MP4, MOV…) sont converties pour le web et passent en boucle, sans le son.
   Une vidéo de plus de 90 Mo après conversion est ignorée.

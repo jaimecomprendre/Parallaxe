@@ -62,11 +62,15 @@
      data-align="center"                   centred lines
      data-pitch="3"                        approximate dot spacing in px
      data-board="false"                    hide the unlit LED board
+     data-lamp="halogen"                   every dot is a PAR 64 halogen lamp:
+                                           warm, orange then red when dimmed,
+                                           heats up fast and cools down slowly
   ------------------------------------------------------------------ */
   function LED(canvas) {
     const ds = canvas.dataset;
     const pickLines = () => ((window.innerWidth < 760 && ds.linesMobile) || (fr && ds.linesFr) || ds.lines).split("|");
     const spot = ds.spot === "true";
+    const lamps = ds.lamp === "halogen";
     const center = ds.align === "center";
     const box = canvas.parentElement;
     const ctx = canvas.getContext("2d");
@@ -83,7 +87,9 @@
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       canvas.style.width = W + "px"; canvas.style.height = H + "px";
 
-      const basePitch = ds.pitch ? +ds.pitch : W < 600 ? 4 : W < 1000 ? 5 : 6;
+      const basePitch = ds.pitch ? +ds.pitch
+        : lamps ? (W < 600 ? 8 : W < 1000 ? 11 : 14)   // lamps: bigger, so each one reads as a lamp
+        : W < 600 ? 4 : W < 1000 ? 5 : 6;
       const padX = ds.pad !== undefined ? +ds.pad : W < 600 ? 20 : 40;
       const padBottom = spot ? (W < 600 ? 70 : 64) : 0;
 
@@ -108,7 +114,7 @@
       // at least two LEDs per stem when the dots can stay 2.6px apart (phones, small titles)
       let k = Math.max(stem / 2.6 >= 2 ? 2 : 1, Math.round(stem / basePitch));
       // phones: keep the desktop drawing, four LEDs per stem (three if the dots would get too tight)
-      if (W < 760 && k < 4) k = stem / 4 >= 1.8 ? 4 : stem / 3 >= 1.8 ? 3 : k;
+      if (!lamps && W < 760 && k < 4) k = stem / 4 >= 1.8 ? 4 : stem / 3 >= 1.8 ? 3 : k;
       pitch = stem / k;
 
       o.setTransform(S, 0, 0, S, 0, 0);
@@ -170,7 +176,14 @@
       // the faint unlit board: every LED of the panel, drawn once
       board = document.createElement("canvas");
       board.width = canvas.width; board.height = canvas.height;
-      if (ds.board !== "false") {
+      if (lamps) {
+        makeLamps();
+        level = new Float32Array(onIdx.length); // every lamp starts cold and strikes up
+        const b = board.getContext("2d"), half = lampS / 2;
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+          b.drawImage(lampOff, (ox + i * pitch) * dpr - half, (oy + j * pitch) * dpr - half);
+        }
+      } else if (ds.board !== "false") {
         const b = board.getContext("2d");
         b.scale(dpr, dpr);
         b.fillStyle = "rgba(255,255,255,0.055)";
@@ -302,7 +315,116 @@
       }
     }
 
+    /* ---- halogen PAR lamps ---- */
+
+    const LV = 40;                      // brightness steps of the lamp sprites
+    let lampOff = null, lampOn = [], lampS = 0, level = new Float32Array(0), lastT = 0;
+
+    // colour of a glowing filament at T kelvin (Tanner Helland's fit of the black body)
+    function kelvin(T) {
+      const t = T / 100;
+      const g = Math.max(0, Math.min(255, 99.47 * Math.log(t) - 161.12));
+      const b = t <= 19 ? 0 : Math.max(0, Math.min(255, 138.52 * Math.log(t - 10) - 305.04));
+      return [255, g, b];
+    }
+
+    // one sprite for the cold lamp, and one per brightness step for the lit lamp
+    function makeLamps() {
+      const R = pitch * dpr, rc = R * 0.46;   // cell and can radius, device px
+      lampS = Math.ceil(R * 2.8);
+      const c = lampS / 2;
+      const sprite = () => { const k = document.createElement("canvas"); k.width = k.height = lampS; return k; };
+      const rgba = (x, a) => `rgba(${x[0] | 0},${x[1] | 0},${x[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+      const disc = (g, r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(c, c, r, 0, 6.2832); g.fill(); };
+
+      // cold: dark can, a dull reflector, the rim catching a little light
+      lampOff = sprite();
+      let g = lampOff.getContext("2d");
+      disc(g, rc, "rgba(0,0,0,0.62)");
+      let gr = g.createRadialGradient(c - rc * 0.25, c - rc * 0.3, 0, c, c, rc * 0.85);
+      gr.addColorStop(0, "rgba(255,236,210,0.11)");
+      gr.addColorStop(1, "rgba(255,236,210,0.02)");
+      disc(g, rc * 0.82, gr);
+      g.strokeStyle = "rgba(255,255,255,0.08)";
+      g.lineWidth = Math.max(1, R * 0.05);
+      g.beginPath(); g.arc(c, c, rc * 0.94, 0, 6.2832); g.stroke();
+
+      // lit: about 3200 K at full power, down to a deep orange-red when dimmed
+      lampOn = [];
+      for (let i = 1; i <= LV; i++) {
+        const a = i / LV, p = Math.pow(a, 0.6);
+        const glass = kelvin(1250 + 1950 * p), fil = kelvin(1500 + 2400 * p);
+        const k = sprite();
+        g = k.getContext("2d");
+        // halo spilling around the can
+        gr = g.createRadialGradient(c, c, rc * 0.5, c, c, c);
+        gr.addColorStop(0, rgba(glass, 0.24 * a));
+        gr.addColorStop(1, rgba(glass, 0));
+        g.fillStyle = gr; g.fillRect(0, 0, lampS, lampS);
+        // the lens: hot centre, reflector, darker edge
+        gr = g.createRadialGradient(c, c, 0, c, c, rc * 0.9);
+        gr.addColorStop(0, rgba(fil, 0.3 + a));
+        gr.addColorStop(0.28, rgba(glass, 0.12 + 0.88 * a));
+        gr.addColorStop(0.72, rgba([glass[0] * 0.9, glass[1] * 0.72, glass[2] * 0.55], 0.06 + 0.6 * a));
+        gr.addColorStop(1, rgba([glass[0] * 0.6, glass[1] * 0.38, glass[2] * 0.25], 0.25 * a));
+        disc(g, rc * 0.9, gr);
+        // the stippled ring of the PAR lens
+        g.strokeStyle = rgba(fil, 0.18 * a);
+        g.lineWidth = Math.max(0.6, R * 0.04);
+        g.beginPath(); g.arc(c, c, rc * 0.55, 0, 6.2832); g.stroke();
+        lampOn.push(k);
+      }
+    }
+
+    function drawLamps(now) {
+      const dt = lastT ? Math.min(100, now - lastT) : 16;
+      lastT = now;
+      // a filament heats in a blink and cools down slowly
+      const up = 1 - Math.exp(-dt / 60), down = 1 - Math.exp(-dt / 320);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(board, 0, 0);
+      ctx.globalCompositeOperation = "lighter";
+      const lit = !spot || (reduce && !manual);
+      const R = Math.max(160, Math.min(W, 1200) * 0.24);
+      const half = lampS / 2;
+      const put = (x, y, v) => {
+        const k = Math.round(v * LV);
+        if (k >= 1) ctx.drawImage(lampOn[Math.min(LV, k) - 1], x * dpr - half, y * dpr - half);
+      };
+      for (let n = 0; n < onIdx.length; n++) {
+        const c = onIdx[n], i = c % cols, j = (c - i) / cols;
+        const x = ox + i * pitch, y = oy + j * pitch;
+        let a = 1;
+        if (!lit) {
+          const d = Math.hypot(x - sx, y - sy) / R;
+          a = 0.14 + 0.86 * Math.max(0, 1 - d * d);   // a low preheat everywhere, full power under the spot
+        }
+        const w = worn.size && worn.get(c);
+        if (w) {
+          const u = (now - w.t) / w.d;
+          if (u >= 1) worn.delete(c);
+          else a *= 0.2 + 0.8 * u * u;
+        }
+        let v = level[n];
+        v = reduce ? a : v + (a - v) * (a > v ? up : down);
+        level[n] = v;
+        put(x, y, v);
+      }
+      // loose lamps: the next one strikes up while the previous one cools down
+      for (const g of grains) {
+        if (now < g.t) continue;
+        const u = Math.min(1, (now - g.moved) / 260);
+        const glow = Math.min(1, (now - g.t) / 600);
+        const cur = g.a * u * glow, prev = g.a * (1 - u) * (1 - u) * 1.1;
+        if (prev > 0.02 && (g.pi !== g.i || g.pj !== g.j)) put(ox + g.pi * pitch, oy + g.pj * pitch, Math.min(1, prev));
+        if (cur > 0.02) put(ox + g.i * pitch, oy + g.j * pitch, cur);
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
     function draw(now) {
+      if (lamps) return drawLamps(now);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(board, 0, 0);

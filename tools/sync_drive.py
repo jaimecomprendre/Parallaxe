@@ -9,7 +9,7 @@ Prestations
     (« 202507 Château Perché ») ;
   - le fichier texte (.txt, .md ou Google Doc) est sa description ;
   - les photos et les vidéos forment le carrousel, triées par nom de fichier :
-    la première photo sert de couverture. Les vidéos sont converties en MP4
+    le premier fichier sert de couverture (pour une vidéo, sa première image). Les vidéos sont converties en MP4
     (H.264, sans le son) avec ffmpeg.
   Les photos sont redimensionnées et publiées dans assets/prestations/, la liste
   est écrite dans assets/js/projects.js. Un dossier sans photo ni vidéo est ignoré.
@@ -64,7 +64,6 @@ STATE = "tools/state.json"
 
 FULL = 2000        # plus grand côté des photos du carrousel, en px
 THUMB = 800        # plus petit côté des miniatures, en px
-HERO_COUNT = 8     # photos du fond de l'accueil : la couverture des 8 dernières prestations
 PBKDF2_ITER = 600000
 
 FOLDER = "application/vnd.google-apps.folder"
@@ -503,10 +502,8 @@ def sync_prestations(src, root_id, state):
     projects.sort(key=lambda p: p["_sort"], reverse=True)
     for p in projects:
         del p["_sort"]
-    hero = []
-    for p in projects[:HERO_COUNT]:
-        m = next((x for x in p["media"] if x["type"] == "image"), p["media"][0])
-        hero.append({"slug": p["slug"], "src": m.get("poster") or m["src"]})
+    # fond de l'accueil : la couverture (premier fichier du dossier) de chaque prestation, et rien d'autre
+    hero = [{"slug": p["slug"], "src": p["media"][0].get("poster") or p["media"][0]["src"]} for p in projects]
     js = ("// Généré par tools/sync_drive.py depuis le dossier Google Drive des prestations.\n"
           "// Ne pas modifier à la main : les changements seraient écrasés à la prochaine synchronisation.\n"
           "window.PROJECTS = " + json.dumps(projects, ensure_ascii=False, indent=1) + ";\n\n"
