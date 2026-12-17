@@ -37,10 +37,10 @@ jobs:
 
       - name: Synchronise Google Drive
         env:
-          GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
-          DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
-          MATERIEL_SHEET_ID: ${{ vars.MATERIEL_SHEET_ID }}
-          MATERIEL_PASSWORD: ${{ secrets.MATERIEL_PASSWORD }}
+          GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT || vars.GOOGLE_SERVICE_ACCOUNT }}
+          DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID || secrets.DRIVE_FOLDER_ID }}
+          MATERIEL_SHEET_ID: ${{ vars.MATERIEL_SHEET_ID || secrets.MATERIEL_SHEET_ID }}
+          MATERIEL_PASSWORD: ${{ secrets.MATERIEL_PASSWORD || vars.MATERIEL_PASSWORD }}
         run: python tools/sync_drive.py
 
       - name: Enregistre les changements

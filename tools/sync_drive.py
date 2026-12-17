@@ -175,6 +175,14 @@ class Drive:
             return None
         return self._get(re.sub(r"=s\d+$", "", f["thumb"]) + "=s%d" % FULL)
 
+    def visible(self):
+        """Les dossiers et Sheets partagés avec le compte de service, avec leur identifiant."""
+        res = json.loads(self._get(self.API, {
+            "q": "trashed=false and (mimeType='%s' or mimeType='application/vnd.google-apps.spreadsheet')" % FOLDER,
+            "fields": "files(id,name)", "pageSize": 50,
+            "supportsAllDrives": "true", "includeItemsFromAllDrives": "true"}))
+        return ["« %s » (%s)" % (f["name"], f["id"]) for f in res.get("files", [])]
+
     def sheet_csv(self, sheet_id):
         return self._get("%s/%s/export" % (self.API, sheet_id), {"mimeType": "text/csv"})
 
@@ -670,7 +678,22 @@ def main():
         with open(state_path, encoding="utf-8") as fh:
             state = json.load(fh)
 
-    drive = Drive(env("GOOGLE_SERVICE_ACCOUNT")) if env("GOOGLE_SERVICE_ACCOUNT") else None
+    # ce que le script a reçu (jamais les valeurs secrètes), pour comprendre un échec dans les logs
+    def seen(name, value):
+        return "%s : %s" % (name, value if value else "ABSENT")
+    sa = (env("GOOGLE_SERVICE_ACCOUNT") or "").strip()
+    log("Configuration")
+    log("  " + seen("GOOGLE_SERVICE_ACCOUNT", sa and "présent (%d caractères)" % len(sa)))
+    log("  " + seen("DRIVE_FOLDER_ID", env("DRIVE_FOLDER_ID") and drive_id(env("DRIVE_FOLDER_ID"))))
+    log("  " + seen("MATERIEL_SHEET_ID", env("MATERIEL_SHEET_ID") and drive_id(env("MATERIEL_SHEET_ID"))))
+    log("  " + seen("MATERIEL_PASSWORD", env("MATERIEL_PASSWORD") and "présent"))
+
+    drive = Drive(sa) if sa else None
+    if drive:
+        log("  compte de service : %s" % drive.sa["client_email"])
+        visible = drive.visible()
+        log("  ce que le compte de service voit dans Drive : %s" % (", ".join(visible) if visible else
+            "RIEN. Partagez le dossier et le Sheet avec l'adresse ci-dessus (clic droit → Partager)."))
 
     if args.local:
         sync_prestations(Local(args.local), ".", state)

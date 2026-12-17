@@ -179,10 +179,7 @@
       if (lamps) {
         makeLamps();
         level = new Float32Array(onIdx.length); // every lamp starts cold and strikes up
-        const b = board.getContext("2d"), half = lampS / 2;
-        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-          b.drawImage(lampOff, (ox + i * pitch) * dpr - half, (oy + j * pitch) * dpr - half);
-        }
+        sparks.length = 0;
       } else if (ds.board !== "false") {
         const b = board.getContext("2d");
         b.scale(dpr, dpr);
@@ -275,7 +272,7 @@
       worn.set(j * cols + i, { t, d: rand(2500, 4500) });
 
       // one or two companions come loose from the neighbouring edge LEDs, a beat later
-      const extra = Math.random() < 0.5 ? 1 : 2;
+      const extra = lamps ? 1 + Math.floor(Math.random() * 3) : Math.random() < 0.5 ? 1 : 2;
       for (let n = 0; n < extra; n++) {
         let ni = -1, nj = -1;
         for (let tries = 0; tries < 12; tries++) {
@@ -318,7 +315,7 @@
     /* ---- halogen PAR lamps ---- */
 
     const LV = 40;                      // brightness steps of the lamp sprites
-    let lampOff = null, lampOn = [], lampS = 0, level = new Float32Array(0), lastT = 0;
+    let lampOn = [], lampS = 0, level = new Float32Array(0), lastT = 0;
 
     // colour of a glowing filament at T kelvin (Tanner Helland's fit of the black body)
     function kelvin(T) {
@@ -337,20 +334,9 @@
       const rgba = (x, a) => `rgba(${x[0] | 0},${x[1] | 0},${x[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
       const disc = (g, r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(c, c, r, 0, 6.2832); g.fill(); };
 
-      // cold: dark can, a dull reflector, the rim catching a little light
-      lampOff = sprite();
-      let g = lampOff.getContext("2d");
-      disc(g, rc, "rgba(0,0,0,0.62)");
-      let gr = g.createRadialGradient(c - rc * 0.25, c - rc * 0.3, 0, c, c, rc * 0.85);
-      gr.addColorStop(0, "rgba(255,236,210,0.11)");
-      gr.addColorStop(1, "rgba(255,236,210,0.02)");
-      disc(g, rc * 0.82, gr);
-      g.strokeStyle = "rgba(255,255,255,0.08)";
-      g.lineWidth = Math.max(1, R * 0.05);
-      g.beginPath(); g.arc(c, c, rc * 0.94, 0, 6.2832); g.stroke();
-
       // lit: about 3200 K at full power, down to a deep orange-red when dimmed
       lampOn = [];
+      let g, gr;
       for (let i = 1; i <= LV; i++) {
         const a = i / LV, p = Math.pow(a, 0.6);
         const glass = kelvin(1250 + 1950 * p), fil = kelvin(1500 + 2400 * p);
@@ -373,6 +359,17 @@
         g.lineWidth = Math.max(0.6, R * 0.04);
         g.beginPath(); g.arc(c, c, rc * 0.55, 0, 6.2832); g.stroke();
         lampOn.push(k);
+      }
+    }
+
+    // single lamps striking up at random around the title, then cooling down
+    const sparks = [];
+    function spark(t) {
+      for (let tries = 0; tries < 10; tries++) {
+        const i = Math.floor(Math.random() * cols), j = Math.floor(Math.random() * rows);
+        if (ink[j * cols + i] || sparks.some((s) => s.i === i && s.j === j)) continue;
+        sparks.push({ i, j, t, peak: rand(0.3, 1), d: rand(900, 2400) });
+        return;
       }
     }
 
@@ -419,6 +416,12 @@
         const cur = g.a * u * glow, prev = g.a * (1 - u) * (1 - u) * 1.1;
         if (prev > 0.02 && (g.pi !== g.i || g.pj !== g.j)) put(ox + g.pi * pitch, oy + g.pj * pitch, Math.min(1, prev));
         if (cur > 0.02) put(ox + g.i * pitch, oy + g.j * pitch, cur);
+      }
+      for (let k = sparks.length - 1; k >= 0; k--) {
+        const sp = sparks[k], age = now - sp.t;
+        if (age > sp.d) { sparks.splice(k, 1); continue; }
+        const v = age < 90 ? sp.peak * age / 90 : sp.peak * Math.exp(-3.2 * (age - 90) / sp.d);
+        put(ox + sp.i * pitch, oy + sp.j * pitch, v);
       }
       ctx.globalCompositeOperation = "source-over";
     }
@@ -479,7 +482,7 @@
     if (spot) {
       // The follow-spot always answers the mouse. The automatic sweep and the
       // erosion only run when the system allows motion.
-      let raf = 0, next = performance.now() + 1200;
+      let raf = 0, next = performance.now() + 1200, nextSpark = performance.now() + 600;
       const frame = (t) => {
         raf = 0;
         if (!manual && !reduce) {
@@ -488,7 +491,8 @@
           sy = H * (0.45 + 0.18 * Math.sin(k * 1.6));
         }
         if (!reduce) {
-          if (t > next && grains.length < 16) { loosen(t); next = t + rand(700, 1600); }
+          if (t > next && grains.length < (lamps ? 60 : 16)) { loosen(t); next = t + (lamps ? rand(200, 550) : rand(700, 1600)); }
+          if (lamps && t > nextSpark && sparks.length < 90) { spark(t); nextSpark = t + rand(50, 220); }
           advance(t);
         }
         draw(t);
