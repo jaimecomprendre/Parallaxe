@@ -17,8 +17,9 @@ Prestations
 Parc matériel
   Le Google Sheet de l'inventaire (MATERIEL_SHEET_ID) est chiffré avec
   MATERIEL_PASSWORD (AES-256-GCM, clé dérivée par PBKDF2-SHA256) et publié dans
-  assets/data/materiel.enc.json. La page materiel.html le déchiffre dans le
-  navigateur.
+  assets/data/materiel.enc.json. Une colonne « Image » peut contenir un lien
+  Drive ou l'adresse d'une image : l'image est réduite et chiffrée elle aussi
+  (assets/data/materiel/). La page materiel.html déchiffre tout dans le navigateur.
 
 Variables d'environnement (GitHub Actions)
   GOOGLE_SERVICE_ACCOUNT   clé JSON du compte de service Google
@@ -83,7 +84,12 @@ class Drive:
     API = "https://www.googleapis.com/drive/v3/files"
 
     def __init__(self, service_account_json):
-        self.sa = json.loads(service_account_json)
+        try:
+            self.sa = json.loads(service_account_json)
+            self.sa["client_email"], self.sa["private_key"]
+        except (ValueError, KeyError, TypeError):
+            raise RuntimeError("le secret GOOGLE_SERVICE_ACCOUNT n'est pas la clé JSON complète : il faut y coller "
+                               "tout le contenu du fichier .json, de la première { à la dernière }.")
         self.token, self.exp = None, 0
 
     def _token(self):
@@ -109,8 +115,12 @@ class Drive:
             "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
             "assertion": (head + b"." + claims + b"." + sig).decode(),
         }).encode()
-        with urllib.request.urlopen(urllib.request.Request(aud, data=body), timeout=60) as r:
-            res = json.load(r)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(aud, data=body), timeout=60) as r:
+                res = json.load(r)
+        except urllib.error.HTTPError as e:
+            raise RuntimeError("Google refuse la clé du compte de service (%s) : la clé a peut-être été supprimée ou "
+                               "remplacée. %s" % (e.code, e.read()[:300].decode("utf-8", "replace")))
         self.token, self.exp = res["access_token"], now + int(res.get("expires_in", 3600))
         return self.token
 
@@ -126,7 +136,10 @@ class Drive:
                 if e.code in (429, 500, 502, 503, 504) and attempt < 4:
                     time.sleep(2 ** attempt * 2)
                     continue
-                raise RuntimeError("Google Drive a répondu %s pour %s : %s" % (e.code, url.split("?")[0], e.read()[:400].decode("utf-8", "replace")))
+                hint = {404: " Introuvable : vérifiez l'identifiant (DRIVE_FOLDER_ID, MATERIEL_SHEET_ID) et que le "
+                             "dossier ou le Sheet est partagé avec le compte de service.",
+                        403: " Accès refusé : l'API Google Drive est-elle activée dans le projet Google Cloud ?"}.get(e.code, "")
+                raise RuntimeError("Google Drive a répondu %s pour %s.%s %s" % (e.code, url.split("?")[0], hint, e.read()[:300].decode("utf-8", "replace")))
 
     def children(self, folder_id):
         files, page = [], None
@@ -199,6 +212,13 @@ class Local:
 
 
 # ---------------------------------------------------------------- helpers
+
+def drive_id(value):
+    """Un identifiant Drive, même si c'est l'adresse complète qui a été collée."""
+    v = (value or "").strip()
+    m = re.search(r"(?:folders/|/d/|[?&]id=)([\w-]{20,})", v)
+    return m.group(1) if m else v
+
 
 def natural(name):
     s = unicodedata.normalize("NFC", name).lower()
@@ -368,7 +388,9 @@ def sync_prestations(src, root_id, state):
     media_root = os.path.join(SITE, OUT_MEDIA)
     os.makedirs(media_root, exist_ok=True)
 
-    folders = sorted((f for f in src.children(root_id) if f["folder"]), key=lambda f: (natural(f["name"]), f["id"]))
+    # un dossier dont le nom commence par « _ » n'est pas une prestation (photos de l'inventaire, brouillons…)
+    folders = sorted((f for f in src.children(root_id) if f["folder"] and not f["name"].lstrip().startswith(("_", "."))),
+                     key=lambda f: (natural(f["name"]), f["id"]))
     if not folders and old:
         raise RuntimeError("Le dossier Drive ne contient plus aucun sous-dossier. Rien n'est supprimé : "
                            "vérifiez qu'il est toujours partagé avec le compte de service.")
@@ -512,26 +534,125 @@ def read_inventory(raw):
     }
 
 
-def sync_materiel(raw_csv, password, state):
+OUT_INV_IMG = "assets/data/materiel"   # images de l'inventaire, chiffrées elles aussi
+INV_IMG = 800                           # plus grand côté des images de l'inventaire
+IMAGE_COL = re.compile(r"^(image|photo|visuel|illustration)", re.I)
+DRIVE_ID = re.compile(r"(?:/d/|[?&]id=)([\w-]{20,})")
+
+
+def fold(s):
+    return unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower().strip()
+
+
+def image_source(value, drive, base_dir):
+    """Ce que contient la case « Image » : un lien Drive, l'adresse d'une image
+    sur internet, ou (en local) un chemin de fichier. Renvoie (clé, version, lecture)."""
+    v = value.strip()
+    m = DRIVE_ID.search(v)
+    if m and drive and ("google.com" in v):
+        fid = m.group(1)
+        meta = json.loads(drive._get("%s/%s" % (Drive.API, fid), {"fields": "md5Checksum,modifiedTime", "supportsAllDrives": "true"}))
+        return "drive:" + fid, meta.get("md5Checksum") or meta.get("modifiedTime"), \
+            lambda: drive._get("%s/%s" % (Drive.API, fid), {"alt": "media", "supportsAllDrives": "true"})
+    if re.match(r"^https?://", v):
+        def get():
+            req = urllib.request.Request(v, headers={"User-Agent": "Mozilla/5.0 (site-sync)"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        return "url:" + v, "1", get
+    p = os.path.join(base_dir, os.path.expanduser(v)) if base_dir else None
+    if p and os.path.isfile(p):
+        st = os.stat(p)
+        return "file:" + os.path.abspath(p), "%d-%d" % (st.st_mtime_ns, st.st_size), lambda: open(p, "rb").read()
+    raise ValueError("ni un lien Drive, ni une adresse d'image")
+
+
+def small_jpeg(data):
+    im = flatten(ImageOps.exif_transpose(Image.open(io.BytesIO(data))))
+    im.thumbnail((INV_IMG, INV_IMG), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=80, optimize=True, progressive=True)
+    return buf.getvalue()
+
+
+def sync_materiel(raw_csv, password, state, drive=None, base_dir=None):
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     inv = read_inventory(raw_csv)
-    plain = json.dumps(inv, ensure_ascii=False, separators=(",", ":")).encode()
-    # empreinte liée au mot de passe : on ne rechiffre que si l'inventaire ou le mot de passe change
+    col = next((i for i, c in enumerate(inv["columns"]) if IMAGE_COL.match(fold(c))), None)
+    sources = []
+    if col is not None:
+        for r in inv["rows"]:
+            v = r[col]
+            if not v:
+                sources.append(None)
+                continue
+            try:
+                sources.append(image_source(v, drive, base_dir))
+            except Exception as e:
+                log("  ! Inventaire, image « %s » : ignorée (%s)" % (v[:80], e))
+                sources.append(None)
+        inv["columns"] = [c for i, c in enumerate(inv["columns"]) if i != col]
+        inv["rows"] = [[c for i, c in enumerate(r) if i != col] for r in inv["rows"]]
+
+    plain = json.dumps([inv, [s and s[:2] for s in sources]], ensure_ascii=False, separators=(",", ":")).encode()
+    # empreinte liée au mot de passe : on ne rechiffre que si l'inventaire, ses images ou le mot de passe changent
     digest = hmac.new(password.encode(), plain, hashlib.sha256).hexdigest()
     out = os.path.join(SITE, OUT_ENC)
-    if state.get("materiel") == digest and os.path.exists(out):
+    img_dir = os.path.join(SITE, OUT_INV_IMG)
+    old = state.get("materiel") if isinstance(state.get("materiel"), dict) else {}
+    cache = old.get("images", {})
+    if old.get("digest") == digest and os.path.exists(out) \
+            and all(os.path.exists(os.path.join(SITE, c["path"])) for c in cache.values()):
         log("Parc matériel : inchangé (%d lignes)." % len(inv["rows"]))
         return
-    inv["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    salt, iv = os.urandom(16), os.urandom(12)
+
+    # le sel reste le même tant que le mot de passe ne change pas : les images déjà chiffrées restent valables
+    salt = base64.b64decode(old["salt"]) if old.get("salt") else None
+    keyid = salt and hmac.new(password.encode(), salt, hashlib.sha256).hexdigest()
+    if not salt or keyid != old.get("keyid"):
+        salt, cache = os.urandom(16), {}
+        keyid = hmac.new(password.encode(), salt, hashlib.sha256).hexdigest()
     key = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, PBKDF2_ITER, 32)
-    data = AESGCM(key).encrypt(iv, json.dumps(inv, ensure_ascii=False).encode(), None)
+    aes = AESGCM(key)
+
+    os.makedirs(img_dir, exist_ok=True)
+    images, new_cache = [], {}
+    for s in sources:
+        if not s:
+            images.append("")
+            continue
+        src_key, version, read = s
+        c = cache.get(src_key)
+        if not (c and c["version"] == version and os.path.exists(os.path.join(SITE, c["path"]))):
+            try:
+                jpg = small_jpeg(read())
+            except Exception as e:
+                log("  ! Inventaire, image %s : illisible (%s)" % (src_key[:90], e))
+                images.append("")
+                continue
+            name = hashlib.sha256((keyid + src_key + version).encode()).hexdigest()[:16] + ".bin"
+            iv = os.urandom(12)
+            with open(os.path.join(img_dir, name), "wb") as fh:
+                fh.write(iv + aes.encrypt(iv, jpg, None))
+            c = {"version": version, "path": OUT_INV_IMG + "/" + name}
+        new_cache[src_key] = c
+        images.append(c["path"])
+    keep = {os.path.basename(c["path"]) for c in new_cache.values()}
+    for name in os.listdir(img_dir):
+        if name not in keep:
+            os.remove(os.path.join(img_dir, name))
+
+    if col is not None:
+        inv["images"] = images
+    inv["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    iv = os.urandom(12)
+    data = aes.encrypt(iv, json.dumps(inv, ensure_ascii=False).encode(), None)
     b = lambda x: base64.b64encode(x).decode()
     write_if_changed(out, json.dumps({"v": 1, "kdf": "PBKDF2-SHA256", "iter": PBKDF2_ITER,
                                       "salt": b(salt), "iv": b(iv), "data": b(data)}) + "\n")
-    state["materiel"] = digest
-    log("Parc matériel : chiffré et publié (%d lignes)." % len(inv["rows"]))
+    state["materiel"] = {"digest": digest, "salt": b(salt), "keyid": keyid, "images": new_cache}
+    log("Parc matériel : chiffré et publié (%d lignes, %d images)." % (len(inv["rows"]), sum(1 for i in images if i)))
 
 
 # ---------------------------------------------------------------- main
@@ -557,7 +678,7 @@ def main():
     if args.local:
         sync_prestations(Local(args.local), ".", state)
     elif drive and env("DRIVE_FOLDER_ID"):
-        sync_prestations(drive, env("DRIVE_FOLDER_ID").strip(), state)
+        sync_prestations(drive, drive_id(env("DRIVE_FOLDER_ID")), state)
     else:
         log("Prestations : Drive non configuré (GOOGLE_SERVICE_ACCOUNT, DRIVE_FOLDER_ID), rien à faire.")
 
@@ -567,13 +688,14 @@ def main():
         with open(args.materiel_csv, "rb") as fh:
             raw = fh.read()
     elif drive and env("MATERIEL_SHEET_ID"):
-        raw = drive.sheet_csv(env("MATERIEL_SHEET_ID").strip())
+        raw = drive.sheet_csv(drive_id(env("MATERIEL_SHEET_ID")))
     if raw is None:
         log("Parc matériel : Google Sheet non configuré (MATERIEL_SHEET_ID), rien à faire.")
     elif not password:
         log("Parc matériel : MATERIEL_PASSWORD manquant, l'inventaire n'est pas publié.")
     else:
-        sync_materiel(raw, password, state)
+        sync_materiel(raw, password, state, drive,
+                      os.path.dirname(os.path.abspath(args.materiel_csv)) if args.materiel_csv else None)
 
     write_if_changed(state_path, json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 

@@ -38,16 +38,29 @@ Content Site Web/
   le nom, l'année est prise dans la fiche (`Année :`), sinon dans la date des photos. Les prestations sont classées de la plus récente
   à la plus ancienne.
 - Renommer un dossier renomme la prestation, le supprimer la retire du site.
-  Un dossier sans photo ni vidéo est ignoré.
+  Un dossier sans photo ni vidéo est ignoré, comme un dossier dont le nom commence par `_`.
 
 ## Parc matériel
 
-La page `materiel.html` affiche le Google Sheet de l'inventaire, protégé par un
-mot de passe. La première ligne du Sheet donne les colonnes. Une colonne
-**Catégorie** (ou **Type**) regroupe le matériel par catégorie.
+La page `materiel.html` affiche le Google Sheet **Inventaire**, protégé par un
+mot de passe. Chaque ligne devient une fiche. La première ligne du Sheet donne
+les colonnes :
 
-L'inventaire est chiffré avant d'être publié : sans le mot de passe, le fichier
-en ligne est illisible. Choisir un mot de passe long (quatre ou cinq mots).
+| Marque | Nom | Quantité | Image |
+|---|---|---|---|
+| Robe | LEDBeam 150 | 8 | lien Drive de la photo |
+
+- **Image** : le lien d'une photo dans Drive (clic droit sur la photo → *Partager*
+  → *Copier le lien*), ou l'adresse d'une image sur internet. La photo doit être
+  lisible par le compte de service : le plus simple est de la ranger dans un
+  dossier `_Photos inventaire` à l'intérieur de **Content Site Web**. Les dossiers
+  dont le nom commence par `_` ne deviennent pas des prestations.
+- Une colonne **Catégorie** (facultative) range les fiches par catégorie. Toute
+  autre colonne s'affiche en petit sur la fiche.
+
+L'inventaire et ses images sont chiffrés avant d'être publiés : sans le mot de
+passe, les fichiers en ligne sont illisibles. Choisir un mot de passe long
+(quatre ou cinq mots).
 
 ## Mise à jour
 
@@ -68,8 +81,8 @@ prend donc au plus une heure ; pour aller plus vite, lancer le workflow à la ma
 3. **GitHub, Settings → Secrets and variables → Actions** :
    - Secrets : `GOOGLE_SERVICE_ACCOUNT` (tout le contenu du fichier `.json`) et
      `MATERIEL_PASSWORD` (le mot de passe de la page matériel).
-   - Variables : `DRIVE_FOLDER_ID` et `MATERIEL_SHEET_ID`, les identifiants pris
-     dans les adresses Drive (`drive.google.com/drive/folders/IDENTIFIANT` et
+   - Variables : `DRIVE_FOLDER_ID` et `MATERIEL_SHEET_ID`, les adresses (ou
+     seulement les identifiants) du dossier et du Sheet (`drive.google.com/drive/folders/IDENTIFIANT` et
      `docs.google.com/spreadsheets/d/IDENTIFIANT/edit`).
 4. **GitHub, Settings → Pages** : *Source* → **GitHub Actions**.
 5. Lancer **Actions → Site → Run workflow**.

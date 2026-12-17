@@ -1,8 +1,13 @@
 /* Parc matériel.
    L'inventaire est publié chiffré (assets/data/materiel.enc.json, écrit par
-   tools/sync_drive.py depuis le Google Sheet). Le mot de passe dérive la clé
-   (PBKDF2-SHA256) qui le déchiffre (AES-256-GCM), ici, dans le navigateur :
-   sans le mot de passe, le fichier publié est illisible. */
+   tools/sync_drive.py depuis le Google Sheet), ses images aussi
+   (assets/data/materiel/*.bin). Le mot de passe dérive la clé (PBKDF2-SHA256)
+   qui les déchiffre (AES-256-GCM), ici, dans le navigateur : sans le mot de
+   passe, les fichiers publiés sont illisibles.
+
+   Chaque ligne du Sheet devient une fiche : image, marque, nom, quantité, puis
+   les autres colonnes. Une colonne « Catégorie » (ou « Type ») range les fiches
+   par catégorie. */
 (function () {
   const root = document.querySelector("[data-materiel]");
   if (!root) return;
@@ -10,7 +15,7 @@
   const L = fr ? {
     opening: "Ouverture…", wrong: "Mot de passe incorrect.", none: "Aucun inventaire publié pour l'instant.",
     failed: "Impossible d'ouvrir l'inventaire.", insecure: "Cette page doit être ouverte en https.",
-    search: "Rechercher", items: (n) => n + " ligne" + (n > 1 ? "s" : ""), lock: "Verrouiller",
+    search: "Rechercher", items: (n) => n + " objet" + (n > 1 ? "s" : ""), lock: "Verrouiller",
     updated: "Mis à jour le", other: "Autre", empty: "Aucun résultat.",
   } : {
     opening: "Opening…", wrong: "Wrong password.", none: "No inventory published yet.",
@@ -24,9 +29,10 @@
   const out = root.querySelector(".inv");
   const KEY = "paralaxe-materiel";
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const say = (text, err) => { msg.textContent = text; msg.classList.toggle("err", !!err); };
+  let urls = []; // object URLs of the decrypted images, freed on lock
 
   async function open(password) {
     if (!window.crypto || !crypto.subtle) throw Object.assign(new Error(), { code: "insecure" });
@@ -43,24 +49,54 @@
     } catch (err) {
       throw Object.assign(new Error(), { code: "wrong" });
     }
-    return JSON.parse(new TextDecoder().decode(plain));
+    return { inv: JSON.parse(new TextDecoder().decode(plain)), key };
   }
 
-  const cell = (v) => /^https?:\/\/\S+$/.test(v)
-    ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40))}</a>`
+  // an image file is: 12 bytes of IV, then the encrypted JPEG
+  async function picture(path, key) {
+    const r = await fetch(path);
+    if (!r.ok) throw new Error(r.status);
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const jpg = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12));
+    const url = URL.createObjectURL(new Blob([jpg], { type: "image/jpeg" }));
+    urls.push(url);
+    return url;
+  }
+
+  const value = (v) => /^https?:\/\/\S+$/.test(v)
+    ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^https?:\/\/(www\.)?/, "").slice(0, 32))}</a>`
     : esc(v);
 
-  function render(inv) {
-    const cols = inv.columns || [], rows = inv.rows || [];
-    // a "Catégorie" (or "Type") column groups the rows
-    const g = cols.findIndex((c) => /^(cat[ée]gor|category|type$)/i.test(fold(c)));
-    const show = cols.map((c, i) => i).filter((i) => i !== g);
+  function render(inv, key) {
+    const cols = inv.columns || [], rows = inv.rows || [], imgs = inv.images || [];
+    const find = (re) => cols.findIndex((c) => re.test(fold(c)));
+    const cat = find(/^(categor|type$)/);
+    const name = find(/^(nom|name|designation|objet|article|modele|model)/);
+    const brand = find(/^(marque|brand|fabricant)/);
+    const qty = find(/^(quant|qte|qty|nombre|nb\b)/);
+    const rest = cols.map((c, i) => i).filter((i) => ![cat, name, brand, qty].includes(i));
+
     const groups = new Map();
-    rows.forEach((r) => {
-      const k = g >= 0 ? (r[g] || L.other) : "";
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(r);
+    rows.forEach((r, k) => {
+      const g = cat >= 0 ? (r[cat] || L.other) : "";
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(k);
     });
+    const card = (k) => {
+      const r = rows[k];
+      const title = (name >= 0 && r[name]) || r.find((v, i) => v && i !== cat && i !== qty) || "—";
+      const extra = rest.filter((i) => r[i] && !(name < 0 && r[i] === title));
+      return `<article class="inv-card" data-q="${esc(fold(r.join(" ")))}">
+        <div class="inv-img">${imgs[k] ? `<img alt="" data-src="${esc(imgs[k])}">` : ""}</div>
+        <div class="inv-txt">
+          ${brand >= 0 && r[brand] ? `<span class="mono inv-brand">${esc(r[brand])}</span>` : ""}
+          <h3>${esc(title)}</h3>
+          ${extra.length ? `<dl>${extra.map((i) => `<dt>${esc(cols[i])}</dt><dd>${value(r[i])}</dd>`).join("")}</dl>` : ""}
+        </div>
+        ${qty >= 0 && r[qty] ? `<span class="mono inv-qty">× ${esc(r[qty])}</span>` : ""}
+      </article>`;
+    };
+
     const when = inv.updated ? new Date(inv.updated).toLocaleDateString(fr ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
     out.innerHTML = `
       <div class="inv-tools">
@@ -69,15 +105,24 @@
         ${when ? `<span class="mono inv-date">${L.updated} ${when}</span>` : ""}
         <button type="button" class="mono inv-out">${L.lock}</button>
       </div>
-      ${[...groups].map(([name, rs]) => `
+      ${[...groups].map(([g, ks]) => `
         <section class="inv-group">
-          ${g >= 0 ? `<h2>${esc(name)} <span class="mono">${rs.length}</span></h2>` : ""}
-          <div class="inv-scroll"><table>
-            <thead><tr>${show.map((i) => `<th scope="col">${esc(cols[i])}</th>`).join("")}</tr></thead>
-            <tbody>${rs.map((r) => `<tr data-q="${esc(fold(r.join(" ")))}">${show.map((i) => `<td>${cell(r[i] || "")}</td>`).join("")}</tr>`).join("")}</tbody>
-          </table></div>
+          ${cat >= 0 ? `<h2>${esc(g)} <span class="mono">${ks.length}</span></h2>` : ""}
+          <div class="inv-grid">${ks.map(card).join("")}</div>
         </section>`).join("")}
       <p class="mono inv-none" hidden>${L.empty}</p>`;
+
+    // images: decrypted when their card comes near the screen
+    const load = (img) => picture(img.dataset.src, key)
+      .then((u) => { img.src = u; img.closest(".inv-img").classList.add("on"); })
+      .catch(() => img.remove());
+    const pics = out.querySelectorAll("img[data-src]");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { io.unobserve(e.target); load(e.target); }
+      }), { rootMargin: "600px 0px" });
+      pics.forEach((img) => io.observe(img));
+    } else pics.forEach(load);
 
     const search = out.querySelector("input");
     const count = out.querySelector(".inv-count");
@@ -86,9 +131,9 @@
       let total = 0;
       out.querySelectorAll(".inv-group").forEach((sec) => {
         let n = 0;
-        sec.querySelectorAll("tbody tr").forEach((tr) => {
-          const ok = words.every((w) => tr.dataset.q.includes(w));
-          tr.hidden = !ok;
+        sec.querySelectorAll(".inv-card").forEach((c) => {
+          const ok = words.every((w) => c.dataset.q.includes(w));
+          c.hidden = !ok;
           if (ok) n++;
         });
         sec.hidden = !n;
@@ -99,6 +144,7 @@
     });
     out.querySelector(".inv-out").addEventListener("click", () => {
       try { sessionStorage.removeItem(KEY); } catch (e) {}
+      urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
       out.hidden = true; out.innerHTML = "";
       form.hidden = false; input.value = ""; say("");
       input.focus();
@@ -111,7 +157,8 @@
     say(L.opening);
     form.querySelector("button").disabled = true;
     try {
-      render(await open(password));
+      const { inv, key } = await open(password);
+      render(inv, key);
       say("");
       try { sessionStorage.setItem(KEY, password); } catch (e) {}
     } catch (e) {
