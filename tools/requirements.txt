@@ -1,0 +1,4 @@
+pillow>=11,<13
+pillow-heif>=1,<2
+cryptography>=44
+imageio-ffmpeg>=0.5

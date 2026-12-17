@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="Matériel — Paralläxe">Equipment — Paralläxe</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Paralläxe, association de scénographie et de lumière.">
+<link rel="preload" href="assets/fonts/Geist.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">Paralläxe</a>
+  <nav class="site-nav" aria-label="Main" data-fr-label="Menu principal">
+    <a href="index.html#works" data-fr="Prestations">Work</a>
+    <a href="materiel.html" aria-current="page" data-fr="Matériel">Equipment</a>
+    <a href="about.html" data-fr="Qui sommes-nous">About us</a>
+    <a href="contact.html">Contact</a>
+    <a class="lang" href="?lang=fr" lang="fr" title="Version française">FR</a>
+  </nav>
+</header>
+<main class="stage" data-materiel>
+  <div class="text-page">
+    <div>
+      <h1 class="sr-only" data-fr="Parc matériel">Equipment</h1>
+      <div class="led-title"><canvas class="led" data-pitch="3" data-lines="Equipment" data-lines-fr="Matériel" data-pad="0" data-board="false" aria-hidden="true"></canvas></div>
+    </div>
+    <div>
+      <p class="lead" data-fr="Le parc matériel de l'association, réservé aux membres.">The association's equipment, for members only.</p>
+      <form class="inv-lock">
+        <label class="mono" for="inv-pw" data-fr="Mot de passe">Password</label>
+        <div class="inv-row">
+          <input id="inv-pw" type="password" autocomplete="current-password" required>
+          <button type="submit" class="mono" data-fr="Ouvrir">Open</button>
+        </div>
+        <p class="inv-msg mono" role="status"></p>
+      </form>
+    </div>
+  </div>
+  <div class="inv" hidden></div>
+</main>
+<footer class="site-footer">
+  <span class="mono">Paralläxe</span>
+  <a class="mono" href="https://www.instagram.com/parall.a.xe/">Instagram</a>
+</footer>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/materiel.js"></script>
+</body>
+</html>

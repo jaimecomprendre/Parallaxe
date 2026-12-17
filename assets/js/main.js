@@ -12,7 +12,8 @@
     photos: (n) => n + " photo" + (n > 1 ? "s" : ""),
     videos: (n) => n + " video" + (n > 1 ? "s" : ""),
     open: "Click to open the project",
-    year: "Year", intent: "Intent", all: "All works",
+    year: "Year", date: "Date", intent: "About the event", all: "All projects",
+    photo: "Photo", full: "Fullscreen", exitFull: "Exit fullscreen",
   };
   if (fr) {
     document.documentElement.lang = "fr";
@@ -34,6 +35,13 @@
     a.title = fr ? "English version" : "Version française";
   });
   const link = (slug) => `work.html?p=${slug}${fr ? "&lang=fr" : ""}`;
+  // "2025-07" → "July 2025" / "Juillet 2025"; without a month, the year
+  const when = (p) => {
+    if (!p.month) return String(p.year);
+    const [y, m] = p.month.split("-").map(Number);
+    const s = new Date(y, m - 1, 1).toLocaleDateString(fr ? "fr-FR" : "en-GB", { month: "long", year: "numeric" });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
 
   /* ------------------------------------------------------------------
      LED matrix text.
@@ -472,10 +480,10 @@
       if (!panel || !p) return;
       const facts = Object.entries(p.facts);
       info.innerHTML = `
-        <span class="mono">${p.year}</span>
+        <span class="mono">${when(p)}</span>
         <h3>${esc(p.title)}</h3>
         ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
-        ${p.intent ? `<p>${esc(p.intent)}</p>` : ""}
+        ${p.intent ? `<p class="clamp">${esc(p.intent.split(/\n{2,}/)[0])}</p>` : ""}
         <span class="mono">${count(p)}. ${T.open}</span>`;
       empty.hidden = true; info.hidden = false;
     };
@@ -498,24 +506,105 @@
      Project page
   ------------------------------------------------------------------ */
   const mediaEl = (m, cls, eager) => m.type === "video"
-    ? `<video class="${cls}" src="${m.src}" poster="${m.poster}" muted loop playsinline autoplay preload="metadata"></video>`
+    ? `<video class="${cls}" src="${m.src}" poster="${m.poster}" muted loop playsinline preload="${eager ? "auto" : "none"}"></video>`
     : `<img class="${cls}" src="${m.src}" alt="" ${eager ? "" : 'loading="lazy"'} decoding="async">`;
 
+  /* Carousel: one photo at a time, swipe or arrows, thumbnails below.
+     It moves on its own every few seconds until the visitor touches it. */
+  function carousel(root, media) {
+    const track = root.querySelector(".car-track");
+    const thumbs = root.querySelector(".car-thumbs");
+    const count = root.querySelector(".car-count");
+    const full = root.querySelector(".car-full");
+    const n = media.length;
+    const pad = (x) => String(x).padStart(2, "0");
+    track.innerHTML = media.map((m, k) =>
+      `<figure class="car-slide" role="group" aria-roledescription="slide" aria-label="${k + 1} / ${n}">${mediaEl(m, "", k < 2)}</figure>`).join("");
+    thumbs.innerHTML = n > 1 ? media.map((m, k) =>
+      `<button type="button" aria-label="${T.photo} ${k + 1}"><img src="${m.thumb || m.poster}" alt="" loading="lazy" decoding="async"></button>`).join("") : "";
+    root.classList.toggle("single", n < 2);
+    let cur = -1, auto = 0;
+
+    const mark = (i) => {
+      if (i === cur) return;
+      cur = i;
+      count.textContent = `${pad(i + 1)} / ${pad(n)}`;
+      [...thumbs.children].forEach((b, k) => {
+        b.classList.toggle("on", k === i);
+        if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      });
+      // only the video on screen plays
+      track.querySelectorAll("video").forEach((v, k) => {
+        if (v.closest(".car-slide") === track.children[i]) v.play().catch(() => {});
+        else v.pause();
+      });
+      const b = thumbs.children[i];
+      if (b) thumbs.scrollTo({ left: b.offsetLeft - (thumbs.clientWidth - b.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
+    };
+    const go = (i) => {
+      i = (i + n) % n;
+      const jump = Math.abs(i - cur) > 1; // wrapping around or far thumbnail: no long rewind
+      track.scrollTo({ left: i * track.clientWidth, behavior: reduce || jump ? "auto" : "smooth" });
+      mark(i);
+    };
+    const stop = () => { clearInterval(auto); auto = 0; };
+    const user = (fn) => (e) => { stop(); fn(e); };
+
+    root.querySelector(".prev").addEventListener("click", user(() => go(cur - 1)));
+    root.querySelector(".next").addEventListener("click", user(() => go(cur + 1)));
+    thumbs.addEventListener("click", user((e) => {
+      const b = e.target.closest("button");
+      if (b) go([...thumbs.children].indexOf(b));
+    }));
+    ["pointerdown", "wheel", "touchstart"].forEach((ev) => track.addEventListener(ev, stop, { passive: true }));
+    document.addEventListener("keydown", (e) => {
+      if (n < 2 || e.target.closest("input, textarea, select") || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.key === "ArrowLeft") { stop(); go(cur - 1); }
+      if (e.key === "ArrowRight") { stop(); go(cur + 1); }
+    });
+
+    // follow swipes and native scrolling
+    let raf = 0;
+    track.addEventListener("scroll", () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        mark(Math.min(n - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth))));
+      });
+    }, { passive: true });
+    // keep the current photo in place when the size changes (rotation, fullscreen)
+    new ResizeObserver(() => { track.scrollLeft = cur * track.clientWidth; }).observe(track);
+
+    if (full && document.fullscreenEnabled && root.requestFullscreen) {
+      full.addEventListener("click", user(() => document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()));
+      document.addEventListener("fullscreenchange", () => {
+        full.textContent = document.fullscreenElement === root ? T.exitFull : T.full;
+      });
+    } else if (full) full.hidden = true;
+
+    mark(0);
+    if (n > 1 && !reduce) {
+      auto = setInterval(() => {
+        if (document.hidden || root.matches(":hover")) return;
+        go(cur + 1);
+      }, 5000);
+    }
+  }
+
+  const paras = (s) => s.split(/\n{2,}/).map((x) => `<p>${esc(x)}</p>`).join("");
+
   const proj = document.querySelector("[data-project]");
-  if (proj) {
+  if (proj && P.length) {
     const slug = new URLSearchParams(location.search).get("p") || P[0].slug;
     const i = Math.max(0, P.findIndex((p) => p.slug === slug));
     const p = P[i];
-    document.title = p.title + " — Louis Cluzel";
-    const [first, ...rest] = p.media;
-    proj.querySelector(".project-hero").innerHTML = `<i class="mk"></i>${mediaEl(first, "fill", true)}`;
+    document.title = p.title + " — Paralläxe";
+    carousel(proj.querySelector(".carousel"), p.media);
     proj.querySelector("h1").textContent = p.title;
-    proj.querySelector(".facts").innerHTML = [[T.year, p.year], ...Object.entries(p.facts)].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+    proj.querySelector(".facts").innerHTML = [[p.month ? T.date : T.year, when(p)], ...Object.entries(p.facts)].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
     const body = proj.querySelector(".project-body");
-    body.innerHTML = p.intent ? `<section><h2>${T.intent}</h2><p>${esc(p.intent)}</p></section>` : "";
+    body.innerHTML = p.intent ? `<section><h2>${T.intent}</h2>${paras(p.intent)}</section>` : "";
     body.hidden = !p.intent;
-    proj.querySelector(".gallery").innerHTML = rest.map((m) =>
-      `<div class="marked ${m.w > m.h * 1.15 ? "wide" : ""}" style="aspect-ratio:${m.w} / ${m.h}"><i class="mk"></i>${mediaEl(m, "fill")}</div>`).join("");
     const older = P[i + 1], newer = P[i - 1];
     proj.querySelector("[data-newer]").innerHTML = newer ? `<a href="${link(newer.slug)}">${esc(newer.title)}</a>` : "";
     proj.querySelector("[data-older]").innerHTML = older ? `<a href="${link(older.slug)}">${esc(older.title)}</a>` : `<a href="index.html${fr ? "?lang=fr" : ""}#works">${T.all}</a>`;
