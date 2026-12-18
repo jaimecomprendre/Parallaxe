@@ -8,16 +8,20 @@ jour tout seul, toutes les heures.
 
 ## Ajouter une prestation
 
-Dans le dossier Drive **Content Site Web**, créer un dossier par prestation,
-nommé par l'année et le mois puis le nom de la prestation :
+Dans le dossier Drive des prestations, créer un dossier par prestation, nommé
+par l'année et le mois puis le nom de la prestation. Il peut contenir tous les
+médias de la soirée : **seul son sous-dossier `Selection` est publié**.
 
 ```
-Content Site Web/
+Prestations/
   202612 Culottée/            ← date (AAAAMM) puis titre de la prestation
-    description.txt           ← la description de la soirée (.txt ou Google Doc)
-    01.jpg, 02.mp4, …         ← photos et vidéos du carrousel, dans l'ordre des noms
+    IMG_0001.jpg, …           ← tous les médias de la soirée : ignorés par le site
+    Selection/                ← ce qui est publié
+      description             ← la description de la soirée (Google Doc ou .txt)
+      01.jpg, 02.mp4, …       ← photos et vidéos du carrousel, dans l'ordre des noms
 ```
 
+- Un dossier sans sous-dossier `Selection` (ou `Sélection`) n'apparaît pas sur le site.
 - Le premier fichier (par ordre de nom) sert de couverture : c'est elle qui
   s'affiche dans la liste des prestations et en fond de l'accueil. Pour choisir l'ordre,
   numéroter les fichiers : `01`, `02`, … JPEG, PNG, WebP et HEIC (iPhone) sont acceptés.
@@ -77,7 +81,7 @@ prend donc au plus une heure ; pour aller plus vite, lancer le workflow à la ma
    créer un projet, activer **Google Drive API**, puis *IAM et administration →
    Comptes de service* : créer un compte de service, onglet *Clés → Ajouter une
    clé → JSON*. Un fichier `.json` est téléchargé.
-2. **Partage Drive.** Partager le dossier **Content Site Web** et le Google Sheet de
+2. **Partage Drive.** Partager le dossier des prestations et le Google Sheet de
    l'inventaire avec l'adresse du compte de service (`…@….iam.gserviceaccount.com`),
    en lecteur.
 3. **GitHub, Settings → Secrets and variables → Actions** :

@@ -4,7 +4,8 @@ Synchronise le site avec Google Drive.
 
 Prestations
   Chaque sous-dossier du dossier Drive des prestations (DRIVE_FOLDER_ID) devient
-  une prestation :
+  une prestation. Il contient tous les médias de la soirée, et seul son
+  sous-dossier « Selection » est publié :
   - le nom du dossier est son titre, précédé de l'année et du mois
     (« 202507 Château Perché ») ;
   - le fichier texte (.txt, .md ou Google Doc) est sa description ;
@@ -381,6 +382,8 @@ def write_if_changed(path, content):
 
 # ---------------------------------------------------------------- prestations
 
+SELECTION = ("selection", "selections", "select")   # nom du sous-dossier publié (sans accent ni majuscule)
+
 # « 202507 Château Perché » : année et mois, puis le nom de la prestation
 DATED = re.compile(r"^\s*((?:19|20)\d{2})[\s\-_.]*(0[1-9]|1[0-2])(?!\d)[\s\-_.,–—:]*(.*)$")
 
@@ -409,11 +412,16 @@ def sync_prestations(src, root_id, state):
         title = (m.group(3).strip() or name) if m else name
         month = "%s-%s" % (m.group(1), m.group(2)) if m else None
 
-        files = walk(src, fo["id"])
+        # seul le sous-dossier « Selection » est publié ; le reste du dossier (tous les médias bruts) est ignoré
+        sel = next((c for c in src.children(fo["id"]) if c["folder"] and fold(c["name"]) in SELECTION), None)
+        if not sel:
+            log("· %s : pas de sous-dossier « Selection », ignoré" % name)
+            continue
+        files = walk(src, sel["id"])
         items = sorted((f for f in files if is_image(f) or is_video(f)), key=lambda f: (natural(f["name"]), f["id"]))
         texts = sorted((f for f in files if is_text(f)), key=lambda f: natural(f["name"]))
         if not items:
-            log("· %s : ni photo ni vidéo, ignoré" % name)
+            log("· %s : ni photo ni vidéo dans « Selection », ignoré" % name)
             continue
 
         root_slug = slugify((month + " " if month else "") + title)
