@@ -15,19 +15,19 @@
   const L = fr ? {
     opening: "Ouverture…", wrong: "Mot de passe incorrect.", none: "Aucun inventaire publié pour l'instant.",
     failed: "Impossible d'ouvrir l'inventaire.", insecure: "Cette page doit être ouverte en https.",
-    search: "Rechercher", items: (n) => n + " objet" + (n > 1 ? "s" : ""), locked: "Page verrouillée après 15 minutes d'inactivité.",
+    search: "Rechercher", items: (n) => n + " objet" + (n > 1 ? "s" : ""), locked: "Page verrouillée après 2 heures d'inactivité.",
     updated: "Mis à jour le", other: "Autre", empty: "Aucun résultat.",
   } : {
     opening: "Opening…", wrong: "Wrong password.", none: "No inventory published yet.",
     failed: "The inventory could not be opened.", insecure: "This page must be opened over https.",
-    search: "Search", items: (n) => n + " item" + (n > 1 ? "s" : ""), locked: "Locked after 15 minutes without activity.",
+    search: "Search", items: (n) => n + " item" + (n > 1 ? "s" : ""), locked: "Locked after 2 hours without activity.",
     updated: "Updated", other: "Other", empty: "No results.",
   };
   const form = root.querySelector(".inv-lock");
   const input = form.querySelector("input");
   const msg = form.querySelector(".inv-msg");
   const out = root.querySelector(".inv");
-  const IDLE = 15 * 60 * 1000; // locks again after 15 minutes without activity, and on every reload
+  const IDLE = 2 * 60 * 60 * 1000; // locks again after 2 hours without activity, and on every reload
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
