@@ -58,6 +58,58 @@ window.PROJECTS = [
     "h": 1500
    }
   ]
+ },
+ {
+  "slug": "2026-10-hors-sol",
+  "title": "Hors-Sol",
+  "year": 2026,
+  "month": "2026-10",
+  "facts": {},
+  "intent": "",
+  "media": [
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-10-hors-sol/vid-941d1ee9ef.mp4",
+    "poster": "assets/prestations/2026-10-hors-sol/vid-941d1ee9ef.jpg",
+    "thumb": "assets/prestations/2026-10-hors-sol/vid-941d1ee9ef-t.jpg",
+    "w": 640,
+    "h": 360
+   }
+  ]
+ },
+ {
+  "slug": "2026-10-dismal-xprima-materiax59bel",
+  "title": "Dismal?xPrima Matériax59Bel",
+  "year": 2026,
+  "month": "2026-10",
+  "facts": {},
+  "intent": "",
+  "media": [
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-b3caaa712a.mp4",
+    "poster": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-b3caaa712a.jpg",
+    "thumb": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-b3caaa712a-t.jpg",
+    "w": 1920,
+    "h": 1080
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-07231b13d7.mp4",
+    "poster": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-07231b13d7.jpg",
+    "thumb": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-07231b13d7-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-35ec2cac65.mp4",
+    "poster": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-35ec2cac65.jpg",
+    "thumb": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-35ec2cac65-t.jpg",
+    "w": 1080,
+    "h": 1920
+   }
+  ]
  }
 ];
 
@@ -70,5 +122,13 @@ window.HERO = [
  {
   "slug": "2026-11-useless-reccords",
   "src": "assets/prestations/2026-11-useless-reccords/vid-4a40c7032c.jpg"
+ },
+ {
+  "slug": "2026-10-hors-sol",
+  "src": "assets/prestations/2026-10-hors-sol/vid-941d1ee9ef.jpg"
+ },
+ {
+  "slug": "2026-10-dismal-xprima-materiax59bel",
+  "src": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-b3caaa712a.jpg"
  }
 ];
