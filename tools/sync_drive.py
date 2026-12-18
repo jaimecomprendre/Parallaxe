@@ -551,24 +551,26 @@ def fold(s):
 
 def image_source(value, drive, base_dir):
     """Ce que contient la case « Image » : un lien Drive, l'adresse d'une image
-    sur internet, ou (en local) un chemin de fichier. Renvoie (clé, version, lecture)."""
+    sur internet, ou (en local) un chemin de fichier : une photo ou une vidéo.
+    Renvoie (clé, version, lecture, est_une_vidéo)."""
     v = value.strip()
     m = DRIVE_ID.search(v)
     if m and drive and ("google.com" in v):
         fid = m.group(1)
-        meta = json.loads(drive._get("%s/%s" % (Drive.API, fid), {"fields": "md5Checksum,modifiedTime", "supportsAllDrives": "true"}))
+        meta = json.loads(drive._get("%s/%s" % (Drive.API, fid), {"fields": "name,mimeType,md5Checksum,modifiedTime", "supportsAllDrives": "true"}))
+        video = meta.get("mimeType", "").startswith("video/") or ext(meta.get("name", "")) in VIDEO_EXT
         return "drive:" + fid, meta.get("md5Checksum") or meta.get("modifiedTime"), \
-            lambda: drive._get("%s/%s" % (Drive.API, fid), {"alt": "media", "supportsAllDrives": "true"})
+            lambda: drive._get("%s/%s" % (Drive.API, fid), {"alt": "media", "supportsAllDrives": "true"}), video
     if re.match(r"^https?://", v):
         def get():
             req = urllib.request.Request(v, headers={"User-Agent": "Mozilla/5.0 (site-sync)"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
-        return "url:" + v, "1", get
+        return "url:" + v, "1", get, ext(urllib.parse.urlparse(v).path) in VIDEO_EXT
     p = os.path.join(base_dir, os.path.expanduser(v)) if base_dir else None
     if p and os.path.isfile(p):
         st = os.stat(p)
-        return "file:" + os.path.abspath(p), "%d-%d" % (st.st_mtime_ns, st.st_size), lambda: open(p, "rb").read()
+        return "file:" + os.path.abspath(p), "%d-%d" % (st.st_mtime_ns, st.st_size), lambda: open(p, "rb").read(), ext(p) in VIDEO_EXT
     raise ValueError("ni un lien Drive, ni une adresse d'image")
 
 
@@ -578,6 +580,25 @@ def small_jpeg(data):
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=80, optimize=True, progressive=True)
     return buf.getvalue()
+
+
+INV_VIDEO_SECONDS = 20   # les vidéos de l'inventaire sont coupées à 20 s : elles tournent en boucle sur la fiche
+
+
+def small_video(data):
+    """Petite vidéo MP4 sans le son pour une fiche de l'inventaire."""
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in.video"), os.path.join(d, "out.mp4")
+        with open(src, "wb") as fh:
+            fh.write(data)
+        fit = "scale='min(%d,iw)':'min(%d,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2" % (INV_IMG, INV_IMG)
+        subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", src, "-t", str(INV_VIDEO_SECONDS), "-an", "-vf", fit,
+                        "-c:v", "libx264", "-preset", "medium", "-crf", "30", "-pix_fmt", "yuv420p",
+                        "-movflags", "+faststart", out], check=True, capture_output=True)
+        with open(out, "rb") as fh:
+            return fh.read()
 
 
 def sync_materiel(raw_csv, password, state, drive=None, base_dir=None):
@@ -627,19 +648,22 @@ def sync_materiel(raw_csv, password, state, drive=None, base_dir=None):
         if not s:
             images.append("")
             continue
-        src_key, version, read = s
+        src_key, version, read, video = s
         c = cache.get(src_key)
         if not (c and c["version"] == version and os.path.exists(os.path.join(SITE, c["path"]))):
             try:
-                jpg = small_jpeg(read())
+                payload = small_video(read()) if video else small_jpeg(read())
             except Exception as e:
-                log("  ! Inventaire, image %s : illisible (%s)" % (src_key[:90], e))
+                err = getattr(e, "stderr", None)
+                log("  ! Inventaire, %s %s : illisible (%s)" % ("vidéo" if video else "image", src_key[:90],
+                    (err or b"").decode("utf-8", "replace").strip()[-200:] or e))
                 images.append("")
                 continue
-            name = hashlib.sha256((keyid + src_key + version).encode()).hexdigest()[:16] + ".bin"
+            # .vbin : une vidéo chiffrée, .bin : une photo chiffrée
+            name = hashlib.sha256((keyid + src_key + version).encode()).hexdigest()[:16] + (".vbin" if video else ".bin")
             iv = os.urandom(12)
             with open(os.path.join(img_dir, name), "wb") as fh:
-                fh.write(iv + aes.encrypt(iv, jpg, None))
+                fh.write(iv + aes.encrypt(iv, payload, None))
             c = {"version": version, "path": OUT_INV_IMG + "/" + name}
         new_cache[src_key] = c
         images.append(c["path"])

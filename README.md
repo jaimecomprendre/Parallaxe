@@ -51,9 +51,10 @@ les colonnes :
 |---|---|---|---|---|---|
 | Projecteurs | Coemar | PAR 64 | 24 | lien Drive de la photo | lampes CP62 |
 
-- **Image** : le lien d'une photo dans Drive (clic droit sur la photo → *Partager*
-  → *Copier le lien*), ou l'adresse d'une image sur internet. La photo doit être
-  lisible par le compte de service : le plus simple est de la ranger dans un
+- **Image** : le lien d'une photo ou d'une vidéo dans Drive (clic droit → *Partager*
+  → *Copier le lien*), ou l'adresse d'une image sur internet. Une vidéo tourne en
+  boucle sur la fiche, sans le son (ses 20 premières secondes). Le fichier doit être
+  lisible par le compte de service : le plus simple est de le ranger dans un
   dossier `_Photos inventaire` à l'intérieur de **Content Site Web**. Les dossiers
   dont le nom commence par `_` ne deviennent pas des prestations.
 - **Catégorie** range les fiches par catégorie, **Commentaire** s'affiche en bas

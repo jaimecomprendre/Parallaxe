@@ -52,13 +52,14 @@
     return { inv: JSON.parse(new TextDecoder().decode(plain)), key };
   }
 
-  // an image file is: 12 bytes of IV, then the encrypted JPEG
+  // an image file is: 12 bytes of IV, then the encrypted JPEG (.bin) or MP4 (.vbin)
+  const isVideo = (path) => /\.vbin$/.test(path);
   async function picture(path, key) {
     const r = await fetch(path);
     if (!r.ok) throw new Error(r.status);
     const buf = new Uint8Array(await r.arrayBuffer());
     const jpg = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12));
-    const url = URL.createObjectURL(new Blob([jpg], { type: "image/jpeg" }));
+    const url = URL.createObjectURL(new Blob([jpg], { type: isVideo(path) ? "video/mp4" : "image/jpeg" }));
     urls.push(url);
     return url;
   }
@@ -88,7 +89,9 @@
       const title = (name >= 0 && r[name]) || r.find((v, i) => v && i !== cat && i !== qty) || "—";
       const extra = rest.filter((i) => r[i] && !(name < 0 && r[i] === title));
       return `<article class="inv-card" data-q="${esc(fold(r.join(" ")))}">
-        <div class="inv-img">${imgs[k] ? `<img alt="" data-src="${esc(imgs[k])}">` : ""}</div>
+        <div class="inv-img">${!imgs[k] ? "" : isVideo(imgs[k])
+          ? `<video muted loop playsinline data-src="${esc(imgs[k])}"></video>`
+          : `<img alt="" data-src="${esc(imgs[k])}">`}</div>
         <div class="inv-txt">
           ${brand >= 0 && r[brand] ? `<span class="mono inv-brand">${esc(r[brand])}</span>` : ""}
           <h3>${esc(title)}</h3>
@@ -114,17 +117,27 @@
         </section>`).join("")}
       <p class="mono inv-none" hidden>${L.empty}</p>`;
 
-    // images: decrypted when their card comes near the screen
-    const load = (img) => picture(img.dataset.src, key)
-      .then((u) => { img.src = u; img.closest(".inv-img").classList.add("on"); })
-      .catch(() => img.remove());
-    const pics = out.querySelectorAll("img[data-src]");
+    // images and videos: decrypted when their card comes near the screen;
+    // videos play in a loop, without sound, only while they are on screen
+    const load = (el) => picture(el.dataset.src, key)
+      .then((u) => {
+        el.src = u;
+        el.closest(".inv-img").classList.add("on");
+        if (el.tagName === "VIDEO" && el.dataset.visible) el.play().catch(() => {});
+      })
+      .catch(() => el.remove());
+    const pics = out.querySelectorAll("[data-src]");
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (e.isIntersecting) { io.unobserve(e.target); load(e.target); }
       }), { rootMargin: "600px 0px" });
-      pics.forEach((img) => io.observe(img));
-    } else pics.forEach(load);
+      const vio = new IntersectionObserver((es) => es.forEach((e) => {
+        const v = e.target;
+        if (e.isIntersecting) { v.dataset.visible = "1"; if (v.src) v.play().catch(() => {}); }
+        else { delete v.dataset.visible; v.pause(); }
+      }));
+      pics.forEach((el) => { io.observe(el); if (el.tagName === "VIDEO") vio.observe(el); });
+    } else pics.forEach((el) => { el.dataset.visible = "1"; load(el); });
 
     const search = out.querySelector("input");
     const count = out.querySelector(".inv-count");

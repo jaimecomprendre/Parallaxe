@@ -427,8 +427,8 @@ img, video { display: block; max-width: 100%; }
 .inv-card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); background: #050505; transition: border-color .2s; }
 .inv-card:hover { border-color: #4a4a4a; }
 .inv-img { aspect-ratio: 1 / 1; background: #0d0d0d; border-bottom: 1px solid var(--line); overflow: hidden; }
-.inv-img img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
-.inv-img.on img { opacity: 1; }
+.inv-img img, .inv-img video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+.inv-img.on img, .inv-img.on video { opacity: 1; }
 .inv-txt { padding: 14px 14px 16px; }
 .inv-brand { display: block; margin-bottom: 4px; }
 .inv-txt h3 { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
