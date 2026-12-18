@@ -509,6 +509,10 @@ def sync_prestations(src, root_id, state):
         log("· %s : %d photo(s), %d vidéo(s)%s%s" % (name, photos, len(media) - photos,
             ", %d nouvelle(s)" % added if added else "", "" if texts else ", pas de texte"))
 
+    if not projects and old:
+        raise RuntimeError("Aucune prestation publiable (aucun dossier n'a de sous-dossier « Selection » avec des "
+                           "photos). Rien n'est supprimé du site : vérifiez DRIVE_FOLDER_ID et le contenu du dossier.")
+
     # prestations supprimées de Drive
     for fname in os.listdir(media_root):
         if fname not in used and os.path.isdir(os.path.join(media_root, fname)):
