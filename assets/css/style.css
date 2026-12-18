@@ -129,9 +129,10 @@ img, video { display: block; max-width: 100%; }
   line-height: 1.75;
   letter-spacing: 0.01em;
   color: #c4c4c4;
-  max-width: 62ch;
   padding-top: 56px;
 }
+/* one line; only phones, too narrow for it, let it wrap */
+@media (min-width: 761px) { .intro { white-space: nowrap; } }
 .intro + #works .section-head { padding-top: 48px; }
 
 .section-head {
