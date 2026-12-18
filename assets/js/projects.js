@@ -2,8 +2,8 @@
 // Ne pas modifier à la main : les changements seraient écrasés à la prochaine synchronisation.
 window.PROJECTS = [
  {
-  "slug": "2026-12-culottee",
-  "title": "Culottée",
+  "slug": "2026-12-culotte",
+  "title": "Culotte",
   "year": 2026,
   "month": "2026-12",
   "facts": {},
@@ -11,32 +11,32 @@ window.PROJECTS = [
   "media": [
    {
     "type": "image",
-    "src": "assets/prestations/2026-12-culottee/img-fa49706e9c.jpg",
-    "thumb": "assets/prestations/2026-12-culottee/img-fa49706e9c-t.jpg",
+    "src": "assets/prestations/2026-12-culotte/img-17cbd871e8.jpg",
+    "thumb": "assets/prestations/2026-12-culotte/img-17cbd871e8-t.jpg",
     "w": 1500,
     "h": 2000
    },
    {
     "type": "video",
-    "src": "assets/prestations/2026-12-culottee/vid-80eada1abc.mp4",
-    "poster": "assets/prestations/2026-12-culottee/vid-80eada1abc.jpg",
-    "thumb": "assets/prestations/2026-12-culottee/vid-80eada1abc-t.jpg",
+    "src": "assets/prestations/2026-12-culotte/vid-15b7918297.mp4",
+    "poster": "assets/prestations/2026-12-culotte/vid-15b7918297.jpg",
+    "thumb": "assets/prestations/2026-12-culotte/vid-15b7918297-t.jpg",
     "w": 1920,
     "h": 1080
    },
    {
     "type": "video",
-    "src": "assets/prestations/2026-12-culottee/vid-6fa63d0dd5.mp4",
-    "poster": "assets/prestations/2026-12-culottee/vid-6fa63d0dd5.jpg",
-    "thumb": "assets/prestations/2026-12-culottee/vid-6fa63d0dd5-t.jpg",
+    "src": "assets/prestations/2026-12-culotte/vid-3bef687b2b.mp4",
+    "poster": "assets/prestations/2026-12-culotte/vid-3bef687b2b.jpg",
+    "thumb": "assets/prestations/2026-12-culotte/vid-3bef687b2b-t.jpg",
     "w": 1920,
     "h": 1080
    }
   ]
  },
  {
-  "slug": "2026-11-useless-reccords",
-  "title": "Useless Reccords",
+  "slug": "2026-11-useless-seconds",
+  "title": "Useless Seconds",
   "year": 2026,
   "month": "2026-11",
   "facts": {},
@@ -44,70 +44,166 @@ window.PROJECTS = [
   "media": [
    {
     "type": "video",
-    "src": "assets/prestations/2026-11-useless-reccords/vid-4a40c7032c.mp4",
-    "poster": "assets/prestations/2026-11-useless-reccords/vid-4a40c7032c.jpg",
-    "thumb": "assets/prestations/2026-11-useless-reccords/vid-4a40c7032c-t.jpg",
+    "src": "assets/prestations/2026-11-useless-seconds/vid-e54919a1a4.mp4",
+    "poster": "assets/prestations/2026-11-useless-seconds/vid-e54919a1a4.jpg",
+    "thumb": "assets/prestations/2026-11-useless-seconds/vid-e54919a1a4-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-11-useless-seconds/img-d54ba8b0ed.jpg",
+    "thumb": "assets/prestations/2026-11-useless-seconds/img-d54ba8b0ed-t.jpg",
+    "w": 2000,
+    "h": 2000
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-11-useless-seconds/vid-e0e8362217.mp4",
+    "poster": "assets/prestations/2026-11-useless-seconds/vid-e0e8362217.jpg",
+    "thumb": "assets/prestations/2026-11-useless-seconds/vid-e0e8362217-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-11-useless-seconds/vid-21e90eda29.mp4",
+    "poster": "assets/prestations/2026-11-useless-seconds/vid-21e90eda29.jpg",
+    "thumb": "assets/prestations/2026-11-useless-seconds/vid-21e90eda29-t.jpg",
+    "w": 576,
+    "h": 1024
+   }
+  ]
+ },
+ {
+  "slug": "2026-11-distrikt-cabaret-sauvage",
+  "title": "Distrikt Cabaret Sauvage",
+  "year": 2026,
+  "month": "2026-11",
+  "facts": {},
+  "intent": "",
+  "media": [
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-607e7f1032.mp4",
+    "poster": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-607e7f1032.jpg",
+    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-607e7f1032-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-05bd7edeb3.mp4",
+    "poster": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-05bd7edeb3.jpg",
+    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-05bd7edeb3-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-736943a916.jpg",
+    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-736943a916-t.jpg",
+    "w": 1500,
+    "h": 2000
+   },
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97.jpg",
+    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97-t.jpg",
+    "w": 1500,
+    "h": 2000
+   }
+  ]
+ },
+ {
+  "slug": "2026-09-p2z-cite-fertile",
+  "title": "P2Z Cité Fertile",
+  "year": 2026,
+  "month": "2026-09",
+  "facts": {},
+  "intent": "",
+  "media": [
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-09-p2z-cite-fertile/vid-6bd33781dd.mp4",
+    "poster": "assets/prestations/2026-09-p2z-cite-fertile/vid-6bd33781dd.jpg",
+    "thumb": "assets/prestations/2026-09-p2z-cite-fertile/vid-6bd33781dd-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-09-p2z-cite-fertile/vid-71f38ff949.mp4",
+    "poster": "assets/prestations/2026-09-p2z-cite-fertile/vid-71f38ff949.jpg",
+    "thumb": "assets/prestations/2026-09-p2z-cite-fertile/vid-71f38ff949-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-09-p2z-cite-fertile/vid-5ccd78c061.mp4",
+    "poster": "assets/prestations/2026-09-p2z-cite-fertile/vid-5ccd78c061.jpg",
+    "thumb": "assets/prestations/2026-09-p2z-cite-fertile/vid-5ccd78c061-t.jpg",
+    "w": 1080,
+    "h": 1920
+   }
+  ]
+ },
+ {
+  "slug": "2026-09-komorebi",
+  "title": "Komorebi",
+  "year": 2026,
+  "month": "2026-09",
+  "facts": {},
+  "intent": "",
+  "media": [
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-09-komorebi/vid-f10a05fc07.mp4",
+    "poster": "assets/prestations/2026-09-komorebi/vid-f10a05fc07.jpg",
+    "thumb": "assets/prestations/2026-09-komorebi/vid-f10a05fc07-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-09-komorebi/img-d49bc06123.jpg",
+    "thumb": "assets/prestations/2026-09-komorebi/img-d49bc06123-t.jpg",
+    "w": 1500,
+    "h": 2000
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-09-komorebi/vid-1eb96bc30f.mp4",
+    "poster": "assets/prestations/2026-09-komorebi/vid-1eb96bc30f.jpg",
+    "thumb": "assets/prestations/2026-09-komorebi/vid-1eb96bc30f-t.jpg",
+    "w": 1080,
+    "h": 1920
+   }
+  ]
+ },
+ {
+  "slug": "2026-07-cp26",
+  "title": "CP26",
+  "year": 2026,
+  "month": "2026-07",
+  "facts": {},
+  "intent": "",
+  "media": [
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-07-cp26/vid-3cc5bbab42.mp4",
+    "poster": "assets/prestations/2026-07-cp26/vid-3cc5bbab42.jpg",
+    "thumb": "assets/prestations/2026-07-cp26/vid-3cc5bbab42-t.jpg",
     "w": 1920,
     "h": 1080
    },
    {
     "type": "image",
-    "src": "assets/prestations/2026-11-useless-reccords/img-50a14bb07f.jpg",
-    "thumb": "assets/prestations/2026-11-useless-reccords/img-50a14bb07f-t.jpg",
-    "w": 2000,
-    "h": 1500
-   }
-  ]
- },
- {
-  "slug": "2026-10-hors-sol",
-  "title": "Hors-Sol",
-  "year": 2026,
-  "month": "2026-10",
-  "facts": {},
-  "intent": "",
-  "media": [
-   {
-    "type": "video",
-    "src": "assets/prestations/2026-10-hors-sol/vid-941d1ee9ef.mp4",
-    "poster": "assets/prestations/2026-10-hors-sol/vid-941d1ee9ef.jpg",
-    "thumb": "assets/prestations/2026-10-hors-sol/vid-941d1ee9ef-t.jpg",
-    "w": 640,
-    "h": 360
-   }
-  ]
- },
- {
-  "slug": "2026-10-dismal-xprima-materiax59bel",
-  "title": "Dismal?xPrima Matériax59Bel",
-  "year": 2026,
-  "month": "2026-10",
-  "facts": {},
-  "intent": "",
-  "media": [
-   {
-    "type": "video",
-    "src": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-b3caaa712a.mp4",
-    "poster": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-b3caaa712a.jpg",
-    "thumb": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-b3caaa712a-t.jpg",
-    "w": 1920,
-    "h": 1080
-   },
-   {
-    "type": "video",
-    "src": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-07231b13d7.mp4",
-    "poster": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-07231b13d7.jpg",
-    "thumb": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-07231b13d7-t.jpg",
-    "w": 1080,
-    "h": 1920
-   },
-   {
-    "type": "video",
-    "src": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-35ec2cac65.mp4",
-    "poster": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-35ec2cac65.jpg",
-    "thumb": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-35ec2cac65-t.jpg",
-    "w": 1080,
-    "h": 1920
+    "src": "assets/prestations/2026-07-cp26/img-35bbeb8504.jpg",
+    "thumb": "assets/prestations/2026-07-cp26/img-35bbeb8504-t.jpg",
+    "w": 1500,
+    "h": 2000
    }
   ]
  }
@@ -116,19 +212,27 @@ window.PROJECTS = [
 // Photos du fond de l'accueil
 window.HERO = [
  {
-  "slug": "2026-12-culottee",
-  "src": "assets/prestations/2026-12-culottee/img-fa49706e9c.jpg"
+  "slug": "2026-12-culotte",
+  "src": "assets/prestations/2026-12-culotte/img-17cbd871e8.jpg"
  },
  {
-  "slug": "2026-11-useless-reccords",
-  "src": "assets/prestations/2026-11-useless-reccords/vid-4a40c7032c.jpg"
+  "slug": "2026-11-useless-seconds",
+  "src": "assets/prestations/2026-11-useless-seconds/vid-e54919a1a4.jpg"
  },
  {
-  "slug": "2026-10-hors-sol",
-  "src": "assets/prestations/2026-10-hors-sol/vid-941d1ee9ef.jpg"
+  "slug": "2026-11-distrikt-cabaret-sauvage",
+  "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-607e7f1032.jpg"
  },
  {
-  "slug": "2026-10-dismal-xprima-materiax59bel",
-  "src": "assets/prestations/2026-10-dismal-xprima-materiax59bel/vid-b3caaa712a.jpg"
+  "slug": "2026-09-p2z-cite-fertile",
+  "src": "assets/prestations/2026-09-p2z-cite-fertile/vid-6bd33781dd.jpg"
+ },
+ {
+  "slug": "2026-09-komorebi",
+  "src": "assets/prestations/2026-09-komorebi/vid-f10a05fc07.jpg"
+ },
+ {
+  "slug": "2026-07-cp26",
+  "src": "assets/prestations/2026-07-cp26/vid-3cc5bbab42.jpg"
  }
 ];

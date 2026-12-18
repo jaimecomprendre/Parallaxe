@@ -1,10 +1,18 @@
 {
  "materiel": {
-  "digest": "b190641acae72be52ddcc87e2ba24c98a310d822e53175b422066a4f95dd9263",
+  "digest": "79f75a6f2d9d094e9a818daa185d028becaf4731825fee63861f2808eae81b6d",
   "images": {
+   "drive:11Sv4W9WF8sfMuEYYTzs4MGtTobCGwsC5": {
+    "path": "assets/data/materiel/b5e384625061543b.bin",
+    "version": "fe35304592ed1471cd8a92eb8d04f656"
+   },
    "drive:16bL_ivM-0iVYx6_1H6ODeok8j4TCokcF": {
     "path": "assets/data/materiel/572bfc4d91a5721d.bin",
     "version": "4dafaba121a2ee1fe9f56e49d367eb34"
+   },
+   "drive:1EhEqw6tRnMYGdD9kKQpdtunhUsI8PANJ": {
+    "path": "assets/data/materiel/a5a323ba17ff055c.vbin",
+    "version": "956aceba21fa721c3d294d763cefb91a"
    },
    "drive:1K5HzEQovIzE5pmtoGEmdKQXwXKxx_0f_": {
     "path": "assets/data/materiel/54b90542d6e11f63.bin",
@@ -14,9 +22,29 @@
     "path": "assets/data/materiel/f6540a9bb18595cd.bin",
     "version": "b3e2dc616070d21e3170efc1f837f68c"
    },
+   "drive:1dtG2WATHeMjS-3IoLlw1lVqrjrHEV_YX": {
+    "path": "assets/data/materiel/579894b445e75cbb.vbin",
+    "version": "7dc8e4fd7cb908c8901e0dd975c0276d"
+   },
    "drive:1gW2CEQrypei_kS3I2PKjpTWaQ3psETOf": {
     "path": "assets/data/materiel/46447b597f3da5ca.bin",
     "version": "ac41cfa1f0f4afa6c7c46d80a2d8a8ad"
+   },
+   "drive:1gq3vKL1ID1RQNi1lUtIZeNg0Mvx6vRao": {
+    "path": "assets/data/materiel/c5c9642682646325.bin",
+    "version": "77611dcd0b7b4e80639ee56e8650afec"
+   },
+   "url:https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlNypKjuKgMpL1ZNI-UUAHVQfGP8gKPNSFDX0odY_U0Q&s=10": {
+    "path": "assets/data/materiel/fb7128bea8033822.bin",
+    "version": "1"
+   },
+   "url:https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS5DFkF5RBb1BdQbnOE_NMXIbk0CHxjViMuWT-_rQ8nOg&s=10": {
+    "path": "assets/data/materiel/8f73ceede09f5376.bin",
+    "version": "1"
+   },
+   "url:https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTDD3bBWgDsDKj8Xr4CZbOPZnuhF3SJdIkoPg9LdR-iDw&s=10": {
+    "path": "assets/data/materiel/e37ac98a078a8fa4.bin",
+    "version": "1"
    },
    "url:https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJZHnGJ5he4aCeR672SVYBWmbZCGgA0zF5TSxOJpOUOw&s=10": {
     "path": "assets/data/materiel/066bda18b59dffec.bin",
@@ -27,98 +55,186 @@
   "salt": "7/bupfsPdlyvHhFzbPJu/A=="
  },
  "prestations": {
-  "12RIDQn_QTAb91s-WYEqljVT-Dx7bGjFm": {
+  "1D68ScsOUzF-wh4zVMLioLVfvNbG7FvDh": {
    "files": {
-    "17aN6zkqxXFaFaoasIpn6YeDAP_dTrxIg": {
-     "base": "vid-6fa63d0dd5",
+    "1HrhBD-ZdFYTacTJ8UTHvvE-_70mDdNSt": {
+     "base": "vid-05bd7edeb3",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "2d298522b68b10ca9bc35796853c2b0a",
+     "w": 1080
+    },
+    "1McQSQXRqndltaPZ1TUA2uRiKTceZiR3t": {
+     "base": "img-736943a916",
+     "h": 2000,
+     "taken": "2026-11-15",
+     "version": "a7135240aa7f8660ef8a15358ddd3b25",
+     "w": 1500
+    },
+    "1S5ifZYVqI7Zelp6hW-npupfMOK8Jtzvz": {
+     "base": "img-f70c085a97",
+     "h": 2000,
+     "taken": "2026-11-15",
+     "version": "f89d6bb215c2404ba50d852d0b5836ec",
+     "w": 1500
+    },
+    "1xTXM-n8X8kHJ2dEUzuRd5D_7KczTPgNC": {
+     "base": "vid-607e7f1032",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "1ecfc2d8352b7c5a40eb9a8381ab535f",
+     "w": 1080
+    }
+   },
+   "slug": "2026-11-distrikt-cabaret-sauvage",
+   "text": {}
+  },
+  "1KfNDTBywd473zOE8nbwFWqywyUC-_-gB": {
+   "files": {
+    "11I1jZU8gxPLhhuAPpjdEVqBPQep26y9f": {
+     "base": "vid-71f38ff949",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "d12e9428e31011c3ff1c30c7bc35177a",
+     "w": 1080
+    },
+    "15qmHpjxha7EdqO3ckfmJ1-yD2v6XlH4p": {
+     "base": "vid-6bd33781dd",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "489bdc8d5accd1399ebd51fd66debfd8",
+     "w": 1080
+    },
+    "1fEf3EhuIcA9ZTTBkyFmIrpVgtrYcVxnj": {
+     "base": "vid-5ccd78c061",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "58cb5ceb6735d0fa70fcfd943b37eaa5",
+     "w": 1080
+    }
+   },
+   "slug": "2026-09-p2z-cite-fertile",
+   "text": {}
+  },
+  "1Ly_JmjfN_869mc7CAnZfhbuHbrMEeATB": {
+   "files": {
+    "1EchVe6eg9LwpXCPG9AkYXirp2HpTouAd": {
+     "base": "vid-f10a05fc07",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "41fec5b627612d51f514b9420511db97",
+     "w": 1080
+    },
+    "1MyXMafQoyvpnbodM85DJ4SC8XQPFxaYF": {
+     "base": "img-d49bc06123",
+     "h": 2000,
+     "taken": "2026-09-06",
+     "version": "45b607670afc08e3ba10e33e78290512",
+     "w": 1500
+    },
+    "1YcbIcaZ-QyciN4eQOo0fLvoInSRd5_zH": {
+     "base": "vid-1eb96bc30f",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "6212ab1b0e86d67d393fc9a75075255b",
+     "w": 1080
+    }
+   },
+   "slug": "2026-09-komorebi",
+   "text": {}
+  },
+  "1OWKD5yGVqYlLxAEUdZYReR2dDT079GT1": {
+   "files": {
+    "1FThmv6W2g3QFsLjphxqJNGdRVaMcQlod": {
+     "base": "vid-15b7918297",
+     "h": 1080,
+     "taken": null,
+     "type": "video",
+     "version": "56dc9db440e54a035f4e734ac8812e17",
+     "w": 1920
+    },
+    "1IBiHrrjmwMJu-nxFdKYOD1S9sGlA347d": {
+     "base": "vid-3bef687b2b",
      "h": 1080,
      "taken": null,
      "type": "video",
      "version": "b381d4c9abe567de09a953bbfe46d374",
      "w": 1920
     },
-    "1IOL2Wk0_Xcrehw4ZfUZigYlQpeEYt--f": {
-     "base": "img-fa49706e9c",
+    "1Pn4C_42H54PwRgXWLTDnqBE-ZaJP5l3p": {
+     "base": "img-17cbd871e8",
      "h": 2000,
      "taken": "2026-12-06",
      "version": "7da45e428ec6469551ef01c7f21a3f6c",
      "w": 1500
-    },
-    "1aBDIB_uhSemqC0esrRbIhdaSWolwUIh2": {
-     "base": "vid-80eada1abc",
+    }
+   },
+   "slug": "2026-12-culotte",
+   "text": {}
+  },
+  "1UnOKD7SGjXz0-U0S63Uiy3uYS-_aYOAy": {
+   "files": {
+    "1gt583XUVsYXmyTiDneyoUyEJmd_nU-47": {
+     "base": "vid-3cc5bbab42",
      "h": 1080,
      "taken": null,
      "type": "video",
-     "version": "56dc9db440e54a035f4e734ac8812e17",
-     "w": 1920
-    }
-   },
-   "slug": "2026-12-culottee",
-   "text": {}
-  },
-  "1CktwgJXvLR9hxhgd1gN9eOet8rlFPiQ1": {
-   "files": {
-    "1EhEqw6tRnMYGdD9kKQpdtunhUsI8PANJ": {
-     "base": "vid-b3caaa712a",
-     "h": 1080,
-     "taken": null,
-     "type": "video",
-     "version": "956aceba21fa721c3d294d763cefb91a",
+     "version": "07e4fa6c772f3f73af40c27959670767",
      "w": 1920
     },
-    "1FUckxde1HHjbUBFNSwmwgFav9emuexHR": {
-     "base": "vid-07231b13d7",
+    "1xNJJSDIbMDD7ErXeEIoEn457uDE4rhU3": {
+     "base": "img-35bbeb8504",
+     "h": 2000,
+     "taken": "2026-07-04",
+     "version": "1039a7be50e7787aa52a3817872722bc",
+     "w": 1500
+    }
+   },
+   "slug": "2026-07-cp26",
+   "text": {}
+  },
+  "1jRmURQMONWzjuoKGx08wlxKG9sex1X7U": {
+   "files": {
+    "14VByKmkdGOF-1MgNMiAU0XvXsPuK7ccv": {
+     "base": "vid-e54919a1a4",
      "h": 1920,
      "taken": null,
      "type": "video",
-     "version": "53903a0839343330418423857ca69be7",
+     "version": "389b53b65c184fce3ea85c89c955e130",
      "w": 1080
     },
-    "1GahdX3OMs4k5v-DvhFFnQ6FOsDzYsVuL": {
-     "base": "vid-35ec2cac65",
-     "h": 1920,
+    "1KIENnq_xQ4qkhC86AqZJVIgV9S60JI8q": {
+     "base": "vid-21e90eda29",
+     "h": 1024,
      "taken": null,
      "type": "video",
-     "version": "6bbabd3006decc0c3122b6549b4d38a6",
-     "w": 1080
-    }
-   },
-   "slug": "2026-10-dismal-xprima-materiax59bel",
-   "text": {}
-  },
-  "1U0-F0ZI8bBvjzhiqJoaWYzrmB3l7go3u": {
-   "files": {
-    "1dtG2WATHeMjS-3IoLlw1lVqrjrHEV_YX": {
-     "base": "vid-941d1ee9ef",
-     "h": 360,
-     "taken": null,
-     "type": "video",
-     "version": "7dc8e4fd7cb908c8901e0dd975c0276d",
-     "w": 640
-    }
-   },
-   "slug": "2026-10-hors-sol",
-   "text": {}
-  },
-  "1cWrSt24xN6C4zqbczr8wAMuc3YT9RVr8": {
-   "files": {
-    "19CQWUX-eNnBXtZ2LGrjRuM1YUOE64i4d": {
-     "base": "img-50a14bb07f",
-     "h": 1500,
+     "version": "bdf7cbcb40a9adca30049354c4c53913",
+     "w": 576
+    },
+    "1UhPzu4UuQgF5Q2r8B675M0J3ZSsvobol": {
+     "base": "img-d54ba8b0ed",
+     "h": 2000,
      "taken": "2026-11-28",
-     "version": "688e672de3689196372930e6d363a440",
+     "version": "9f17067bbeeef8f260ec04538b6970fe",
      "w": 2000
     },
-    "1EjAxZ63QLMkgzWud0yRjkPUhiea9BtCH": {
-     "base": "vid-4a40c7032c",
-     "h": 1080,
+    "1a4gGpGzGZOmetX75G7llir_zKLaBFRiJ": {
+     "base": "vid-e0e8362217",
+     "h": 1920,
      "taken": null,
      "type": "video",
-     "version": "f501565f9aa7cb6f262f6f0ddf0f3215",
-     "w": 1920
+     "version": "ddd32ada0f6d7aa86eac304245a27b9c",
+     "w": 1080
     }
    },
-   "slug": "2026-11-useless-reccords",
+   "slug": "2026-11-useless-seconds",
    "text": {}
   }
  }
