@@ -413,7 +413,6 @@ img, video { display: block; max-width: 100%; }
   position: sticky; top: 64px; background: var(--black); z-index: 5;
 }
 .inv-tools input { flex: 0 1 360px; padding: 8px 12px; }
-.inv-tools button { padding: 8px 14px; margin-left: auto; }
 .inv-group h2 {
   display: flex; justify-content: space-between; align-items: baseline;
   font-size: 15px; font-weight: 500; padding: 40px 0 12px; border-bottom: 1px solid var(--line);
@@ -449,5 +448,4 @@ img, video { display: block; max-width: 100%; }
   .inv-txt h3 { font-size: 14px; }
   .inv-tools { position: static; }
   .inv-tools input { flex: 1 1 100%; }
-  .inv-tools button { margin-left: 0; }
 }

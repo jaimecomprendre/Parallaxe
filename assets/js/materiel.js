@@ -15,19 +15,19 @@
   const L = fr ? {
     opening: "Ouverture…", wrong: "Mot de passe incorrect.", none: "Aucun inventaire publié pour l'instant.",
     failed: "Impossible d'ouvrir l'inventaire.", insecure: "Cette page doit être ouverte en https.",
-    search: "Rechercher", items: (n) => n + " objet" + (n > 1 ? "s" : ""), lock: "Verrouiller",
+    search: "Rechercher", items: (n) => n + " objet" + (n > 1 ? "s" : ""), locked: "Page verrouillée après 15 minutes d'inactivité.",
     updated: "Mis à jour le", other: "Autre", empty: "Aucun résultat.",
   } : {
     opening: "Opening…", wrong: "Wrong password.", none: "No inventory published yet.",
     failed: "The inventory could not be opened.", insecure: "This page must be opened over https.",
-    search: "Search", items: (n) => n + " item" + (n > 1 ? "s" : ""), lock: "Lock",
+    search: "Search", items: (n) => n + " item" + (n > 1 ? "s" : ""), locked: "Locked after 15 minutes without activity.",
     updated: "Updated", other: "Other", empty: "No results.",
   };
   const form = root.querySelector(".inv-lock");
   const input = form.querySelector("input");
   const msg = form.querySelector(".inv-msg");
   const out = root.querySelector(".inv");
-  const KEY = "paralaxe-materiel";
+  const IDLE = 15 * 60 * 1000; // locks again after 15 minutes without activity, and on every reload
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fold = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -108,7 +108,6 @@
         <input type="search" placeholder="${L.search}" aria-label="${L.search}">
         <span class="mono inv-count">${L.items(rows.length)}</span>
         ${when ? `<span class="mono inv-date">${L.updated} ${when}</span>` : ""}
-        <button type="button" class="mono inv-out">${L.lock}</button>
       </div>
       ${[...groups].map(([g, ks]) => `
         <section class="inv-group">
@@ -157,28 +156,37 @@
       count.textContent = L.items(total);
       out.querySelector(".inv-none").hidden = total > 0;
     });
-    out.querySelector(".inv-out").addEventListener("click", () => {
-      try { sessionStorage.removeItem(KEY); } catch (e) {}
-      urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
-      out.hidden = true; out.innerHTML = "";
-      form.hidden = false; input.value = ""; say("");
-      input.focus();
-    });
     form.hidden = true;
     out.hidden = false;
+    idle();
   }
 
-  async function unlock(password, quiet) {
+  // nothing is kept: a reload asks for the password again, and so does a long pause
+  let timer = 0;
+  function lock() {
+    clearTimeout(timer);
+    urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
+    out.hidden = true; out.innerHTML = "";
+    form.hidden = false; input.value = "";
+    say(L.locked);
+  }
+  function idle() {
+    clearTimeout(timer);
+    if (!out.hidden) timer = setTimeout(lock, IDLE);
+  }
+  ["pointerdown", "pointermove", "keydown", "scroll", "touchstart"].forEach((ev) =>
+    window.addEventListener(ev, idle, { passive: true }));
+
+  async function unlock(password) {
     say(L.opening);
     form.querySelector("button").disabled = true;
     try {
       const { inv, key } = await open(password);
+      input.value = "";
       render(inv, key);
       say("");
-      try { sessionStorage.setItem(KEY, password); } catch (e) {}
     } catch (e) {
-      if (quiet) { say(""); try { sessionStorage.removeItem(KEY); } catch (x) {} }
-      else say(L[e.code] || L.failed, true);
+      say(L[e.code] || L.failed, true);
     } finally {
       form.querySelector("button").disabled = false;
     }
@@ -188,9 +196,4 @@
     e.preventDefault();
     if (input.value) unlock(input.value);
   });
-
-  // already opened in this tab: no need to type it again
-  let saved = null;
-  try { saved = sessionStorage.getItem(KEY); } catch (e) {}
-  if (saved) unlock(saved, true);
 })();

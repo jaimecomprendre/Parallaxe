@@ -382,7 +382,7 @@ def write_if_changed(path, content):
 # ---------------------------------------------------------------- prestations
 
 # « 202507 Château Perché » : année et mois, puis le nom de la prestation
-DATED = re.compile(r"^\s*((?:19|20)\d{2})[-_. ]?(0[1-9]|1[0-2])(?!\d)[\s\-_.,–—:]*(.*)$")
+DATED = re.compile(r"^\s*((?:19|20)\d{2})[\s\-_.]*(0[1-9]|1[0-2])(?!\d)[\s\-_.,–—:]*(.*)$")
 
 
 def outputs(meta):
@@ -404,7 +404,7 @@ def sync_prestations(src, root_id, state):
 
     new, projects, used = {}, [], set()
     for fo in folders:
-        name = unicodedata.normalize("NFC", fo["name"]).strip()
+        name = re.sub(r"\s+", " ", unicodedata.normalize("NFC", fo["name"])).strip()
         m = DATED.match(name)
         title = (m.group(3).strip() or name) if m else name
         month = "%s-%s" % (m.group(1), m.group(2)) if m else None
