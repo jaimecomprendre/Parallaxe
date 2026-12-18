@@ -107,7 +107,6 @@ img, video { display: block; max-width: 100%; }
   position: relative;
   height: min(72vh, 720px);
   min-height: 420px;
-  cursor: crosshair;
 }
 .hero .led { position: absolute; inset: 0; }
 

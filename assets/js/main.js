@@ -77,7 +77,6 @@
     let W, H, dpr, pitch, cols, rows, ox, oy, lines;
     let ink = new Uint8Array(0), onIdx = new Int32Array(0), edges = [], board = null;
     let sx = 0, sy = 0, manual = false, t0 = performance.now();
-    let dark = false;           // the mouse left the title: every lamp cools down to off
     const grains = [];          // LEDs coming loose
     const worn = new Map();     // letter LEDs dimmed for a while after losing a grain
 
@@ -401,7 +400,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(board, 0, 0);
       ctx.globalCompositeOperation = "lighter";
-      const lit = !dark && (!spot || (reduce && !manual));
+      const lit = !spot || (reduce && !manual);
       const R = Math.max(160, Math.min(W, 1200) * 0.24);
       const half = lampS / 2;
       const put = (x, y, v) => {
@@ -412,8 +411,7 @@
         const c = onIdx[n], i = c % cols, j = (c - i) / cols;
         const x = ox + i * pitch, y = oy + j * pitch;
         let a = 1;
-        if (dark) a = 0;
-        else if (!lit) {
+        if (!lit) {
           const d = Math.hypot(x - sx, y - sy) / R;
           a = 0.14 + 0.86 * Math.max(0, 1 - d * d);   // a low preheat everywhere, full power under the spot
         }
@@ -500,35 +498,33 @@
     }
 
     if (spot) {
-      // The follow-spot always answers the mouse. The automatic sweep and the
-      // erosion only run when the system allows motion.
+      // The follow-spot answers the mouse (not on the halogen title, which sweeps
+      // on its own). The automatic sweep and the erosion only run when the
+      // system allows motion.
       let raf = 0, next = performance.now() + 1200, nextSpark = performance.now() + 600;
       const frame = (t) => {
         raf = 0;
-        if (!manual && !reduce && !dark) {
+        if (!manual && !reduce) {
           const k = (t - t0) / 4200;
           sx = W * (0.5 + 0.42 * Math.sin(k));
           sy = H * (0.45 + 0.18 * Math.sin(k * 1.6));
         }
         if (!reduce) {
-          if (!dark && t > next && grains.length < (lamps ? 60 : 16)) { loosen(t); next = t + (lamps ? rand(200, 550) : rand(700, 1600)); }
+          if (t > next && grains.length < (lamps ? 60 : 16)) { loosen(t); next = t + (lamps ? rand(200, 550) : rand(700, 1600)); }
           if (lamps && t > nextSpark && sparks.length < 90) { spark(t); nextSpark = t + rand(50, 220); }
           advance(t);
         }
         draw(t);
         if (!reduce || manual) raf = requestAnimationFrame(frame);
       };
-      box.addEventListener("pointermove", (e) => {
+      if (!lamps) box.addEventListener("pointermove", (e) => {
         if (e.pointerType === "touch") return;
         const rc = canvas.getBoundingClientRect();
-        manual = true; dark = false; sx = e.clientX - rc.left; sy = e.clientY - rc.top;
+        manual = true; sx = e.clientX - rc.left; sy = e.clientY - rc.top;
         if (!raf) raf = requestAnimationFrame(frame);
       });
-      box.addEventListener("pointerleave", (e) => {
+      if (!lamps) box.addEventListener("pointerleave", () => {
         manual = false; t0 = performance.now();
-        // with a mouse, leaving the title switches it off (lamps cool down);
-        // touch screens keep the automatic sweep
-        if (lamps && e.pointerType === "mouse") dark = true;
         if (reduce) { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); }
       });
       if (!reduce) raf = requestAnimationFrame(frame);
