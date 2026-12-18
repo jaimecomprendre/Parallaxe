@@ -1,7 +1,12 @@
 {
  "materiel": {
-  "digest": "908fafd039ae99b4b468864d6588f038511965eb8be31b15420a75d07f7f9006",
-  "images": {},
+  "digest": "21d8104c2bc5efaea60c0cfe2f8341585efec1483096d7156da23124c05d075e",
+  "images": {
+   "url:https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJZHnGJ5he4aCeR672SVYBWmbZCGgA0zF5TSxOJpOUOw&s=10": {
+    "path": "assets/data/materiel/066bda18b59dffec.bin",
+    "version": "1"
+   }
+  },
   "keyid": "bf139325cee55f8de5e7069135f30bf84df3cb8f008b5dc44da65b82fda2277a",
   "salt": "7/bupfsPdlyvHhFzbPJu/A=="
  },
