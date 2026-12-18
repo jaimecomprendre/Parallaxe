@@ -1,0 +1,60 @@
+{
+ "materiel": {
+  "digest": "908fafd039ae99b4b468864d6588f038511965eb8be31b15420a75d07f7f9006",
+  "images": {},
+  "keyid": "bf139325cee55f8de5e7069135f30bf84df3cb8f008b5dc44da65b82fda2277a",
+  "salt": "7/bupfsPdlyvHhFzbPJu/A=="
+ },
+ "prestations": {
+  "12RIDQn_QTAb91s-WYEqljVT-Dx7bGjFm": {
+   "files": {
+    "17aN6zkqxXFaFaoasIpn6YeDAP_dTrxIg": {
+     "base": "vid-6fa63d0dd5",
+     "h": 1080,
+     "taken": null,
+     "type": "video",
+     "version": "b381d4c9abe567de09a953bbfe46d374",
+     "w": 1920
+    },
+    "1IOL2Wk0_Xcrehw4ZfUZigYlQpeEYt--f": {
+     "base": "img-fa49706e9c",
+     "h": 2000,
+     "taken": "2026-12-06",
+     "version": "7da45e428ec6469551ef01c7f21a3f6c",
+     "w": 1500
+    },
+    "1aBDIB_uhSemqC0esrRbIhdaSWolwUIh2": {
+     "base": "vid-80eada1abc",
+     "h": 1080,
+     "taken": null,
+     "type": "video",
+     "version": "56dc9db440e54a035f4e734ac8812e17",
+     "w": 1920
+    }
+   },
+   "slug": "2026-12-culottee",
+   "text": {}
+  },
+  "1cWrSt24xN6C4zqbczr8wAMuc3YT9RVr8": {
+   "files": {
+    "19CQWUX-eNnBXtZ2LGrjRuM1YUOE64i4d": {
+     "base": "img-50a14bb07f",
+     "h": 1500,
+     "taken": "2026-11-28",
+     "version": "688e672de3689196372930e6d363a440",
+     "w": 2000
+    },
+    "1EjAxZ63QLMkgzWud0yRjkPUhiea9BtCH": {
+     "base": "vid-4a40c7032c",
+     "h": 1080,
+     "taken": null,
+     "type": "video",
+     "version": "f501565f9aa7cb6f262f6f0ddf0f3215",
+     "w": 1920
+    }
+   },
+   "slug": "2026-11-useless-reccords",
+   "text": {}
+  }
+ }
+}
