@@ -223,7 +223,7 @@ class Local:
 def drive_id(value):
     """Un identifiant Drive, même si c'est l'adresse complète qui a été collée."""
     v = (value or "").strip()
-    m = re.search(r"(?:folders/|/d/|[?&]id=)([\w-]{20,})", v)
+    m = re.search(r"(?:folders/|/d/|[?&]id=)([\w-]{20,})", v) or re.search(r"([\w-]{25,})", v)
     return m.group(1) if m else v
 
 
