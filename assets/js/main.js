@@ -122,8 +122,13 @@
       o.fillStyle = "#fff";
       o.textBaseline = "alphabetic";
       o.textAlign = center ? "center" : "left";
-      const top = spot ? (H - padBottom - mt.h) / 2 + 8 : (H - mt.h) / 2;
-      lines.forEach((ln, i) => o.fillText(ln, center ? W / 2 : padX, top + mt.asc + i * fs * lh));
+      const top = (H - padBottom - mt.h) / 2;
+      lines.forEach((ln, i) => {
+        // centre the ink of the letters, not their advance box (side bearings differ)
+        const m = o.measureText(ln);
+        const x = center ? W / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2 : padX;
+        o.fillText(ln, x, top + mt.asc + i * fs * lh);
+      });
 
       // coverage of each cell, from a summed-area table of the alpha channel
       cols = Math.floor(W / pitch); rows = Math.floor(H / pitch);
@@ -154,6 +159,19 @@
 
       evenStems(k, cov);
       roundDots(k);
+
+      // the lit LEDs snap to the grid: move the grid so that they sit exactly in the middle
+      if (center) {
+        let minI = cols, maxI = -1, minJ = rows, maxJ = -1;
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+          if (!ink[j * cols + i]) continue;
+          if (i < minI) minI = i; if (i > maxI) maxI = i; if (j < minJ) minJ = j; if (j > maxJ) maxJ = j;
+        }
+        if (maxI >= 0) {
+          ox += W / 2 - (ox + (minI + maxI) / 2 * pitch);
+          if (spot) oy += (H - padBottom) / 2 - (oy + (minJ + maxJ) / 2 * pitch);
+        }
+      }
 
       const on = [], offPts = [];
       for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {

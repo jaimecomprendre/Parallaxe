@@ -47,17 +47,17 @@ La page `materiel.html` affiche le Google Sheet **Inventaire**, protégé par un
 mot de passe. Chaque ligne devient une fiche. La première ligne du Sheet donne
 les colonnes :
 
-| Marque | Nom | Quantité | Image |
-|---|---|---|---|
-| Robe | LEDBeam 150 | 8 | lien Drive de la photo |
+| Catégorie | Marque | Modèle | Quantité | Image | Commentaire |
+|---|---|---|---|---|---|
+| Projecteurs | Coemar | PAR 64 | 24 | lien Drive de la photo | lampes CP62 |
 
 - **Image** : le lien d'une photo dans Drive (clic droit sur la photo → *Partager*
   → *Copier le lien*), ou l'adresse d'une image sur internet. La photo doit être
   lisible par le compte de service : le plus simple est de la ranger dans un
   dossier `_Photos inventaire` à l'intérieur de **Content Site Web**. Les dossiers
   dont le nom commence par `_` ne deviennent pas des prestations.
-- Une colonne **Catégorie** (facultative) range les fiches par catégorie. Toute
-  autre colonne s'affiche en petit sur la fiche.
+- **Catégorie** range les fiches par catégorie, **Commentaire** s'affiche en bas
+  de la fiche. Toute autre colonne ajoutée s'affiche en petit sur la fiche.
 
 L'inventaire et ses images sont chiffrés avant d'être publiés : sans le mot de
 passe, les fichiers en ligne sont illisibles. Choisir un mot de passe long

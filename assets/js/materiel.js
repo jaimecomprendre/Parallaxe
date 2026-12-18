@@ -5,8 +5,8 @@
    qui les déchiffre (AES-256-GCM), ici, dans le navigateur : sans le mot de
    passe, les fichiers publiés sont illisibles.
 
-   Chaque ligne du Sheet devient une fiche : image, marque, nom, quantité, puis
-   les autres colonnes. Une colonne « Catégorie » (ou « Type ») range les fiches
+   Chaque ligne du Sheet devient une fiche : image, marque, modèle (ou nom),
+   quantité, commentaire, puis les autres colonnes. Une colonne « Catégorie » (ou « Type ») range les fiches
    par catégorie. */
 (function () {
   const root = document.querySelector("[data-materiel]");
@@ -74,7 +74,8 @@
     const name = find(/^(nom|name|designation|objet|article|modele|model)/);
     const brand = find(/^(marque|brand|fabricant)/);
     const qty = find(/^(quant|qte|qty|nombre|nb\b)/);
-    const rest = cols.map((c, i) => i).filter((i) => ![cat, name, brand, qty].includes(i));
+    const note = find(/^(comment|remarque|note|observation|info)/);
+    const rest = cols.map((c, i) => i).filter((i) => ![cat, name, brand, qty, note].includes(i));
 
     const groups = new Map();
     rows.forEach((r, k) => {
@@ -92,6 +93,7 @@
           ${brand >= 0 && r[brand] ? `<span class="mono inv-brand">${esc(r[brand])}</span>` : ""}
           <h3>${esc(title)}</h3>
           ${extra.length ? `<dl>${extra.map((i) => `<dt>${esc(cols[i])}</dt><dd>${value(r[i])}</dd>`).join("")}</dl>` : ""}
+          ${note >= 0 && r[note] ? `<p class="mono inv-note">${value(r[note])}</p>` : ""}
         </div>
         ${qty >= 0 && r[qty] ? `<span class="mono inv-qty">× ${esc(r[qty])}</span>` : ""}
       </article>`;
