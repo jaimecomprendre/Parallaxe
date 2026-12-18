@@ -91,7 +91,7 @@
         : lamps ? (W < 600 ? 8 : W < 1000 ? 11 : 14)   // lamps: bigger, so each one reads as a lamp
         : W < 600 ? 4 : W < 1000 ? 5 : 6;
       const padX = ds.pad !== undefined ? +ds.pad : W < 600 ? 20 : 40;
-      const padBottom = spot ? (W < 600 ? 70 : 64) : 0;
+      const padBottom = spot && box.querySelector(".hero-caption") ? (W < 600 ? 70 : 64) : 0;
 
       // fit the font size to the box, using the real ink bounds of the text
       const S = 2; // supersampling
