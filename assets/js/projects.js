@@ -10,13 +10,6 @@ window.PROJECTS = [
   "intent": "",
   "media": [
    {
-    "type": "image",
-    "src": "assets/prestations/2026-12-culotte/img-17cbd871e8.jpg",
-    "thumb": "assets/prestations/2026-12-culotte/img-17cbd871e8-t.jpg",
-    "w": 1500,
-    "h": 2000
-   },
-   {
     "type": "video",
     "src": "assets/prestations/2026-12-culotte/vid-15b7918297.mp4",
     "poster": "assets/prestations/2026-12-culotte/vid-15b7918297.jpg",
@@ -44,18 +37,19 @@ window.PROJECTS = [
   "media": [
    {
     "type": "video",
+    "src": "assets/prestations/2026-11-useless-seconds/vid-21e90eda29.mp4",
+    "poster": "assets/prestations/2026-11-useless-seconds/vid-21e90eda29.jpg",
+    "thumb": "assets/prestations/2026-11-useless-seconds/vid-21e90eda29-t.jpg",
+    "w": 576,
+    "h": 1024
+   },
+   {
+    "type": "video",
     "src": "assets/prestations/2026-11-useless-seconds/vid-e54919a1a4.mp4",
     "poster": "assets/prestations/2026-11-useless-seconds/vid-e54919a1a4.jpg",
     "thumb": "assets/prestations/2026-11-useless-seconds/vid-e54919a1a4-t.jpg",
     "w": 1080,
     "h": 1920
-   },
-   {
-    "type": "image",
-    "src": "assets/prestations/2026-11-useless-seconds/img-d54ba8b0ed.jpg",
-    "thumb": "assets/prestations/2026-11-useless-seconds/img-d54ba8b0ed-t.jpg",
-    "w": 2000,
-    "h": 2000
    },
    {
     "type": "video",
@@ -66,12 +60,11 @@ window.PROJECTS = [
     "h": 1920
    },
    {
-    "type": "video",
-    "src": "assets/prestations/2026-11-useless-seconds/vid-21e90eda29.mp4",
-    "poster": "assets/prestations/2026-11-useless-seconds/vid-21e90eda29.jpg",
-    "thumb": "assets/prestations/2026-11-useless-seconds/vid-21e90eda29-t.jpg",
-    "w": 576,
-    "h": 1024
+    "type": "image",
+    "src": "assets/prestations/2026-11-useless-seconds/img-d54ba8b0ed.jpg",
+    "thumb": "assets/prestations/2026-11-useless-seconds/img-d54ba8b0ed-t.jpg",
+    "w": 2000,
+    "h": 2000
    }
   ]
  },
@@ -166,19 +159,19 @@ window.PROJECTS = [
     "h": 1920
    },
    {
-    "type": "image",
-    "src": "assets/prestations/2026-09-komorebi/img-d49bc06123.jpg",
-    "thumb": "assets/prestations/2026-09-komorebi/img-d49bc06123-t.jpg",
-    "w": 1500,
-    "h": 2000
-   },
-   {
     "type": "video",
     "src": "assets/prestations/2026-09-komorebi/vid-1eb96bc30f.mp4",
     "poster": "assets/prestations/2026-09-komorebi/vid-1eb96bc30f.jpg",
     "thumb": "assets/prestations/2026-09-komorebi/vid-1eb96bc30f-t.jpg",
     "w": 1080,
     "h": 1920
+   },
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-09-komorebi/img-d49bc06123.jpg",
+    "thumb": "assets/prestations/2026-09-komorebi/img-d49bc06123-t.jpg",
+    "w": 1500,
+    "h": 2000
    }
   ]
  },
@@ -213,11 +206,11 @@ window.PROJECTS = [
 window.HERO = [
  {
   "slug": "2026-12-culotte",
-  "src": "assets/prestations/2026-12-culotte/img-17cbd871e8.jpg"
+  "src": "assets/prestations/2026-12-culotte/vid-15b7918297.jpg"
  },
  {
   "slug": "2026-11-useless-seconds",
-  "src": "assets/prestations/2026-11-useless-seconds/vid-e54919a1a4.jpg"
+  "src": "assets/prestations/2026-11-useless-seconds/vid-21e90eda29.jpg"
  },
  {
   "slug": "2026-11-distrikt-cabaret-sauvage",

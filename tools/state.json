@@ -1,6 +1,6 @@
 {
  "materiel": {
-  "digest": "79f75a6f2d9d094e9a818daa185d028becaf4731825fee63861f2808eae81b6d",
+  "digest": "ea4954a29fa8c272e414d2f9496bafb920967a0238726fbcddf8393f45f67e12",
   "images": {
    "drive:11Sv4W9WF8sfMuEYYTzs4MGtTobCGwsC5": {
     "path": "assets/data/materiel/b5e384625061543b.bin",
@@ -30,9 +30,9 @@
     "path": "assets/data/materiel/46447b597f3da5ca.bin",
     "version": "ac41cfa1f0f4afa6c7c46d80a2d8a8ad"
    },
-   "drive:1gq3vKL1ID1RQNi1lUtIZeNg0Mvx6vRao": {
-    "path": "assets/data/materiel/c5c9642682646325.bin",
-    "version": "77611dcd0b7b4e80639ee56e8650afec"
+   "drive:1zJiBle2H7yxzJLqJEK5E3oMt5SMQv8JJ": {
+    "path": "assets/data/materiel/22c0339bcb7aff06.bin",
+    "version": "76081ec3738ccdc8e5290fe88f3306d1"
    },
    "url:https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQlNypKjuKgMpL1ZNI-UUAHVQfGP8gKPNSFDX0odY_U0Q&s=10": {
     "path": "assets/data/materiel/fb7128bea8033822.bin",
@@ -167,13 +167,6 @@
      "type": "video",
      "version": "b381d4c9abe567de09a953bbfe46d374",
      "w": 1920
-    },
-    "1Pn4C_42H54PwRgXWLTDnqBE-ZaJP5l3p": {
-     "base": "img-17cbd871e8",
-     "h": 2000,
-     "taken": "2026-12-06",
-     "version": "7da45e428ec6469551ef01c7f21a3f6c",
-     "w": 1500
     }
    },
    "slug": "2026-12-culotte",
