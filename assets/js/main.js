@@ -88,7 +88,7 @@
       canvas.style.width = W + "px"; canvas.style.height = H + "px";
 
       const basePitch = ds.pitch ? +ds.pitch
-        : lamps ? (W < 600 ? 4.5 : W < 1000 ? 6 : 7.5)   // lamps: fine points, a minimal light wall
+        : lamps ? (W < 600 ? 7 : W < 1000 ? 9.5 : 12)   // lamps: a low-resolution wall of matrix panels
         : W < 600 ? 4 : W < 1000 ? 5 : 6;
       const padX = ds.pad !== undefined ? +ds.pad : W < 600 ? 20 : 40;
       const padBottom = spot && box.querySelector(".hero-caption") ? (W < 600 ? 70 : 64) : 0;
@@ -198,6 +198,20 @@
         makeLamps();
         level = new Float32Array(onIdx.length); // every lamp starts cold and strikes up
         sparks.length = 0;
+        // the wall: square panels of 5 × 5 lamps, every lamp visible even when off
+        const b = board.getContext("2d"), half = lampS / 2, P = pitch * dpr, gap = Math.max(1, P * 0.08);
+        const M = 5, i0 = -((cols % M) >> 1), j0 = -((rows % M) >> 1); // panels centred on the wall
+        b.fillStyle = "rgba(10,10,10,0.72)";
+        b.strokeStyle = "rgba(255,255,255,0.045)";
+        b.lineWidth = 1;
+        for (let mj = j0; mj < rows; mj += M) for (let mi = i0; mi < cols; mi += M) {
+          const x = (ox + (mi - 0.5) * pitch) * dpr + gap / 2, y = (oy + (mj - 0.5) * pitch) * dpr + gap / 2;
+          b.fillRect(x, y, M * P - gap, M * P - gap);
+          b.strokeRect(x + 0.5, y + 0.5, M * P - gap - 1, M * P - gap - 1);
+        }
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+          b.drawImage(lampOff, (ox + i * pitch) * dpr - half, (oy + j * pitch) * dpr - half);
+        }
       } else if (ds.board !== "false") {
         const b = board.getContext("2d");
         b.scale(dpr, dpr);
@@ -333,7 +347,7 @@
     /* ---- halogen PAR lamps ---- */
 
     const LV = 40;                      // brightness steps of the lamp sprites
-    let lampOn = [], lampS = 0, level = new Float32Array(0), lastT = 0;
+    let lampOff = null, lampOn = [], lampS = 0, level = new Float32Array(0), lastT = 0;
 
     // colour of a glowing filament at T kelvin (Tanner Helland's fit of the black body)
     function kelvin(T) {
@@ -345,16 +359,28 @@
 
     // one sprite for the cold lamp, and one per brightness step for the lit lamp
     function makeLamps() {
-      const R = pitch * dpr, rc = R * 0.46;   // cell and can radius, device px
-      lampS = Math.ceil(R * 2.2);
+      const R = pitch * dpr, rc = R * 0.44;   // cell and reflector radius, device px
+      lampS = Math.ceil(R * 1.9);
       const c = lampS / 2;
       const sprite = () => { const k = document.createElement("canvas"); k.width = k.height = lampS; return k; };
       const rgba = (x, a) => `rgba(${x[0] | 0},${x[1] | 0},${x[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
       const disc = (g, r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(c, c, r, 0, 6.2832); g.fill(); };
 
+      // cold: a dark reflector with a dull sheen and the bulb in its centre
+      lampOff = sprite();
+      let g = lampOff.getContext("2d"), gr;
+      gr = g.createRadialGradient(c - rc * 0.2, c - rc * 0.25, 0, c, c, rc);
+      gr.addColorStop(0, "rgba(58,54,50,1)");
+      gr.addColorStop(0.55, "rgba(30,28,27,1)");
+      gr.addColorStop(1, "rgba(14,14,14,1)");
+      disc(g, rc, gr);
+      g.strokeStyle = "rgba(255,255,255,0.07)";
+      g.lineWidth = Math.max(0.6, R * 0.04);
+      g.beginPath(); g.arc(c, c, rc * 0.96, 0, 6.2832); g.stroke();
+      disc(g, rc * 0.18, "rgba(120,112,104,0.55)");
+
       // lit: about 3200 K at full power, down to a deep orange-red when dimmed
       lampOn = [];
-      let g, gr;
       for (let i = 1; i <= LV; i++) {
         const a = i / LV, p = Math.pow(a, 0.6);
         const glass = kelvin(1250 + 1950 * p), fil = kelvin(1500 + 2400 * p);
@@ -362,7 +388,7 @@
         g = k.getContext("2d");
         // halo spilling around the can
         gr = g.createRadialGradient(c, c, rc * 0.5, c, c, c);
-        gr.addColorStop(0, rgba(glass, 0.14 * a));
+        gr.addColorStop(0, rgba(glass, 0.12 * a));
         gr.addColorStop(1, rgba(glass, 0));
         g.fillStyle = gr; g.fillRect(0, 0, lampS, lampS);
         // the lens: hot centre, reflector, darker edge
@@ -391,11 +417,14 @@
       }
     }
 
+    const IDLE = 0.3;   // the logo's glow when the mouse is elsewhere
+    const hoverable = window.matchMedia("(hover: hover)").matches;
+
     function drawLamps(now) {
       const dt = lastT ? Math.min(100, now - lastT) : 16;
       lastT = now;
-      // a filament heats in a blink and cools down slowly
-      const up = 1 - Math.exp(-dt / 60), down = 1 - Math.exp(-dt / 320);
+      // a filament heats in a blink and cools down a little slower
+      const up = 1 - Math.exp(-dt / 22), down = 1 - Math.exp(-dt / 160);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(board, 0, 0);
@@ -412,8 +441,10 @@
         const x = ox + i * pitch, y = oy + j * pitch;
         let a = 1;
         if (!lit) {
-          const d = Math.hypot(x - sx, y - sy) / R;
-          a = 0.14 + 0.86 * Math.max(0, 1 - d * d);   // a low preheat everywhere, full power under the spot
+          if (manual || !hoverable) {
+            const d = Math.hypot(x - sx, y - sy) / R;
+            a = IDLE + (1 - IDLE) * Math.max(0, 1 - d * d);   // full power under the spot
+          } else a = IDLE;                                     // no mouse: the logo glows low
         }
         const w = worn.size && worn.get(c);
         if (w) {
@@ -498,13 +529,13 @@
     }
 
     if (spot) {
-      // The follow-spot answers the mouse (not on the halogen title, which sweeps
-      // on its own). The automatic sweep and the erosion only run when the
-      // system allows motion.
+      // The follow-spot answers the mouse. Without a mouse (phones, tablets) it
+      // sweeps on its own; the halogen title, with a mouse, rests on a low glow.
+      // The automatic sweep and the erosion only run when the system allows motion.
       let raf = 0, next = performance.now() + 1200, nextSpark = performance.now() + 600;
       const frame = (t) => {
         raf = 0;
-        if (!manual && !reduce) {
+        if (!manual && !reduce && !(lamps && hoverable)) {
           const k = (t - t0) / 4200;
           sx = W * (0.5 + 0.42 * Math.sin(k));
           sy = H * (0.45 + 0.18 * Math.sin(k * 1.6));
@@ -517,13 +548,13 @@
         draw(t);
         if (!reduce || manual) raf = requestAnimationFrame(frame);
       };
-      if (!lamps) box.addEventListener("pointermove", (e) => {
+      box.addEventListener("pointermove", (e) => {
         if (e.pointerType === "touch") return;
         const rc = canvas.getBoundingClientRect();
         manual = true; sx = e.clientX - rc.left; sy = e.clientY - rc.top;
         if (!raf) raf = requestAnimationFrame(frame);
       });
-      if (!lamps) box.addEventListener("pointerleave", () => {
+      box.addEventListener("pointerleave", () => {
         manual = false; t0 = performance.now();
         if (reduce) { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); }
       });

@@ -109,6 +109,7 @@ img, video { display: block; max-width: 100%; }
 
 .hero {
   position: relative;
+  cursor: crosshair;
   height: min(72vh, 720px);
   min-height: 420px;
 }
