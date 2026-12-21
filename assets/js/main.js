@@ -501,17 +501,31 @@
         const mk = (cw, ch) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; return c; };
         const litCanvas = mk(w, h);
         const rw = Math.max(1, Math.round(w / BEAM.scale)), rh = Math.max(1, Math.round(h / BEAM.scale));
+        const half = mk(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
         const small = mk(rw, rh), acc = mk(rw, rh);
-        layer = { w, h, rw, rh, litCanvas, lit: litCanvas.getContext("2d"),
+        layer = { w, h, rw, rh, litCanvas, lit: litCanvas.getContext("2d"), half, hc: half.getContext("2d"),
           small, sm: small.getContext("2d"), acc, ac: acc.getContext("2d") };
       }
       return layer;
     }
     function beams(L) {
-      const { rw, rh, sm, ac } = L;
+      const { rw, rh, sm, ac, half, hc } = L;
+      // shrunk in halves: one 1/4 step would sample only some of the lamps (some
+      // would get a strong halo, their neighbours almost none); 1/2 then 1/2
+      // averages every lamp the same. A last pass shifted by half a pixel each way
+      // smooths what is left of the lamp grid, so the beams are continuous.
+      hc.imageSmoothingEnabled = sm.imageSmoothingEnabled = true;
+      hc.clearRect(0, 0, half.width, half.height);
+      hc.drawImage(L.litCanvas, 0, 0, half.width, half.height);
       sm.globalCompositeOperation = "source-over";
+      sm.globalAlpha = 0.5;
       sm.clearRect(0, 0, rw, rh);
-      sm.drawImage(L.litCanvas, 0, 0, rw, rh);
+      sm.drawImage(half, 0, 0, rw, rh);
+      sm.globalCompositeOperation = "lighter";
+      sm.globalAlpha = 0.125;
+      for (const [dx, dy] of [[-0.6, 0], [0.6, 0], [0, -0.6], [0, 0.6]]) sm.drawImage(half, dx, dy, rw, rh);
+      sm.globalAlpha = 1;
+      sm.globalCompositeOperation = "source-over";
       // the vanishing point: the middle of the lamp wall
       const cx = (ox + (wall.i0 + wall.i1) / 2 * pitch) * dpr / BEAM.scale;
       const cy = (oy + (wall.j0 + wall.j1) / 2 * pitch) * dpr / BEAM.scale;
