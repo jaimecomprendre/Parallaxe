@@ -217,7 +217,8 @@
         // one level per lamp of the matrix; every lamp starts cold and strikes up
         level = new Float32Array((wall.i1 - wall.i0 + 1) * (wall.j1 - wall.j0 + 1));
         // no two halogen lamps burn exactly alike: each one gets its own slight power
-        lampGain = Float32Array.from(level, () => 0.88 + Math.random() * 0.12);
+        lampGain = new Float32Array(level.length).fill(1);
+        beamLv = new Float32Array(level.length);
       } else if (ds.board !== "false") {
         const b = board.getContext("2d");
         b.scale(dpr, dpr);
@@ -356,6 +357,8 @@
 
     const LV = 40;                      // brightness steps of the lamp sprites
     let lampOff = null, lampOn = [], lampS = 0, lampGain = new Float32Array(0), level = new Float32Array(0), lastT = 0;
+    // beams: only where the mouse passes over the lamp title (hx, hy: the mouse, or null)
+    let beamLv = new Float32Array(0), hx = null, hy = null;
 
     // colour of a glowing filament at T kelvin (Tanner Helland's fit of the black body)
     function kelvin(T) {
@@ -443,6 +446,28 @@
         const k = Math.round(v * LV);
         if (k >= 1) L.lit.drawImage(lampOn[Math.min(LV, k) - 1], x * dpr - half, y * dpr - half);
       };
+      // the source of the beams: each lit cell as a full square, edge to edge, so the
+      // light is one even surface (beams drawn from the dots themselves gave moiré:
+      // denser here, thinner there). Only the lamps the mouse has passed over feed it.
+      const S = L.sc, f = dpr / BEAM.scale, cs = pitch * f;
+      S.globalCompositeOperation = "source-over";
+      S.globalAlpha = 1;
+      S.clearRect(0, 0, L.rw, L.rh);
+      S.globalCompositeOperation = "lighter";
+      S.fillStyle = "#fff";
+      let anyBeam = false;
+      const reach = (x, y) => {
+        if (hx === null) return 0;
+        const d = Math.hypot(x - hx, y - hy) / BEAM.reach;
+        return d >= 1 ? 0 : (1 - d * d) * (1 - d * d);
+      };
+      const feed = (x, y, v) => {
+        if (v < 0.01) return;
+        S.globalAlpha = Math.min(1, v);
+        S.fillRect((x - pitch / 2) * f, (y - pitch / 2) * f, cs, cs);
+        anyBeam = true;
+      };
+      const bUp = 1 - Math.exp(-dt / 120), bDown = 1 - Math.exp(-dt / 900);
       // every lamp of the matrix: the spot lights them all, like a real light passing
       // over the wall; the logo's lamps also keep their own glow when the spot is elsewhere
       for (let j = wall.j0, n = 0; j <= wall.j1; j++) for (let i = wall.i0; i <= wall.i1; i++, n++) {
@@ -460,6 +485,12 @@
         v = reduce ? a : v + (a - v) * (a > v ? up : down);
         level[n] = v;
         put(x, y, v);
+        // the beam of a lamp comes up under the mouse and lingers a little after it
+        const want = v > 0.01 ? reach(x, y) : 0;
+        let b = beamLv[n];
+        b = reduce ? 0 : b + (want - b) * (want > b ? bUp : bDown);
+        beamLv[n] = b;
+        feed(x, y, v * b);
       }
       // loose lamps: the next one strikes up while the previous one cools down
       for (const g of grains) {
@@ -468,13 +499,19 @@
         const glow = Math.min(1, (now - g.t) / 600);
         const cur = g.a * u * glow, prev = g.a * (1 - u) * (1 - u) * 1.1;
         if (prev > 0.02 && (g.pi !== g.i || g.pj !== g.j)) put(ox + g.pi * pitch, oy + g.pj * pitch, Math.min(1, prev));
-        if (cur > 0.02) put(ox + g.i * pitch, oy + g.j * pitch, cur);
+        if (cur > 0.02) {
+          const x = ox + g.i * pitch, y = oy + g.j * pitch;
+          put(x, y, cur);
+          feed(x, y, cur * reach(x, y));
+        }
       }
       for (let k = sparks.length - 1; k >= 0; k--) {
         const sp = sparks[k], age = now - sp.t;
         if (age > sp.d) { sparks.splice(k, 1); continue; }
         const v = age < 90 ? sp.peak * age / 90 : sp.peak * Math.exp(-3.2 * (age - 90) / sp.d);
-        put(ox + sp.i * pitch, oy + sp.j * pitch, v);
+        const x = ox + sp.i * pitch, y = oy + sp.j * pitch;
+        put(x, y, v);
+        feed(x, y, v * reach(x, y));
       }
 
       // the wall, then the lamps, then the beams on top
@@ -484,16 +521,16 @@
       ctx.drawImage(board, 0, 0);
       ctx.globalCompositeOperation = "lighter";
       ctx.drawImage(L.litCanvas, 0, 0);
-      beams(L);
+      if (anyBeam) beams(L);
       ctx.globalCompositeOperation = "source-over";
     }
 
-    /* Beams in the haze, as with halogen lamps in a smoky room: the light of the
-       lit lamps, blurred at a quarter of the resolution, is stretched outward from
-       the middle of the logo in successive fainter copies (a zoom blur). From the
-       front, it reads as shafts of light coming out of each lamp towards the
-       viewer, longer at the edges of the wall, plus a soft bloom around them. */
-    const BEAM = { scale: 4, steps: 13, stretch: 0.017, decay: 0.86, strength: 0.3, bloom: 0.18, fade: 0.2 };
+    /* Beams in the haze, as with halogen lamps in a smoky room (Halupix-like), only
+       where the mouse passes: the lit cells near it, as a solid quarter-resolution
+       image, are stretched outward from the middle of the logo in successive fainter
+       copies (a zoom blur). From the front, it reads as shafts of light coming out of
+       the lamps towards the viewer, plus a soft bloom around them. */
+    const BEAM = { scale: 4, steps: 13, stretch: 0.017, decay: 0.86, strength: 0.3, bloom: 0.18, fade: 0.2, reach: 120 };
     let layer = null;
     function lightLayer() {
       const w = canvas.width, h = canvas.height;
@@ -501,44 +538,28 @@
         const mk = (cw, ch) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; return c; };
         const litCanvas = mk(w, h);
         const rw = Math.max(1, Math.round(w / BEAM.scale)), rh = Math.max(1, Math.round(h / BEAM.scale));
-        const half = mk(Math.max(1, Math.round(w / 2)), Math.max(1, Math.round(h / 2)));
-        const small = mk(rw, rh), acc = mk(rw, rh);
-        layer = { w, h, rw, rh, litCanvas, lit: litCanvas.getContext("2d"), half, hc: half.getContext("2d"),
-          small, sm: small.getContext("2d"), acc, ac: acc.getContext("2d") };
+        const src = mk(rw, rh), acc = mk(rw, rh);
+        layer = { w, h, rw, rh, litCanvas, lit: litCanvas.getContext("2d"),
+          src, sc: src.getContext("2d"), acc, ac: acc.getContext("2d") };
       }
       return layer;
     }
     function beams(L) {
-      const { rw, rh, sm, ac, half, hc } = L;
-      // shrunk in halves: one 1/4 step would sample only some of the lamps (some
-      // would get a strong halo, their neighbours almost none); 1/2 then 1/2
-      // averages every lamp the same. A last pass shifted by half a pixel each way
-      // smooths what is left of the lamp grid, so the beams are continuous.
-      hc.imageSmoothingEnabled = sm.imageSmoothingEnabled = true;
-      hc.clearRect(0, 0, half.width, half.height);
-      hc.drawImage(L.litCanvas, 0, 0, half.width, half.height);
-      sm.globalCompositeOperation = "source-over";
-      sm.globalAlpha = 0.5;
-      sm.clearRect(0, 0, rw, rh);
-      sm.drawImage(half, 0, 0, rw, rh);
-      sm.globalCompositeOperation = "lighter";
-      sm.globalAlpha = 0.125;
-      for (const [dx, dy] of [[-0.6, 0], [0.6, 0], [0, -0.6], [0, 0.6]]) sm.drawImage(half, dx, dy, rw, rh);
-      sm.globalAlpha = 1;
-      sm.globalCompositeOperation = "source-over";
+      const { rw, rh, ac } = L;
       // the vanishing point: the middle of the lamp wall
       const cx = (ox + (wall.i0 + wall.i1) / 2 * pitch) * dpr / BEAM.scale;
       const cy = (oy + (wall.j0 + wall.j1) / 2 * pitch) * dpr / BEAM.scale;
+      ac.imageSmoothingEnabled = true;
       ac.globalCompositeOperation = "source-over";
       ac.globalAlpha = 1;
       ac.clearRect(0, 0, rw, rh);
       ac.globalCompositeOperation = "lighter";
       ac.globalAlpha = BEAM.bloom;
-      ac.drawImage(L.small, 0, 0);
+      ac.drawImage(L.src, 0, 0);
       for (let k = 1; k <= BEAM.steps; k++) {
         const z = 1 + k * BEAM.stretch;
         ac.globalAlpha = BEAM.strength * Math.pow(BEAM.decay, k);
-        ac.drawImage(L.small, cx * (1 - z), cy * (1 - z), rw * z, rh * z);
+        ac.drawImage(L.src, cx * (1 - z), cy * (1 - z), rw * z, rh * z);
       }
       ac.globalAlpha = 1;
       // the beams die out before the edges of the frame instead of being cut there
@@ -640,6 +661,14 @@
         manual = false; t0 = performance.now();
         if (reduce) { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); }
       });
+      if (lamps) {
+        box.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "touch") return;
+          const rc = canvas.getBoundingClientRect();
+          hx = e.clientX - rc.left; hy = e.clientY - rc.top;
+        });
+        box.addEventListener("pointerleave", () => { hx = hy = null; });
+      }
       if (!reduce) raf = requestAnimationFrame(frame);
     }
 
