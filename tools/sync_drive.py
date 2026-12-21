@@ -718,7 +718,8 @@ def sync_materiel(raw_csv, password, state, drive=None, base_dir=None):
 
 OUT_LOGO = "assets/brand/logo.png"
 LOGO_NAME = "logo parallaxe vf.png"   # le fichier à prendre dans le dossier du logo
-LOGO_H = 120                           # hauteur en px (affiché à 28 px : net sur les écrans haute densité)
+LOGO_H = 160                           # hauteur en px (affiché à 40 px : net sur les écrans haute densité)
+LOGO_V = 2                             # version du traitement : la changer refait le logo
 
 
 def sync_logo(drive, folder_id, state):
@@ -729,26 +730,37 @@ def sync_logo(drive, folder_id, state):
         log("Logo : « %s » introuvable dans le dossier (fichiers : %s)." % (LOGO_NAME, ", ".join(x["name"] for x in files) or "aucun"))
         return
     out = os.path.join(SITE, OUT_LOGO)
-    if (state.get("logo") or {}).get("version") == f["version"] and os.path.exists(out):
+    if (state.get("logo") or {}).get("version") == f["version"] and (state.get("logo") or {}).get("v") == LOGO_V \
+            and os.path.exists(out):
         log("Logo : inchangé.")
         return
     im = ImageOps.exif_transpose(Image.open(io.BytesIO(drive.read(f)))).convert("RGBA")
-    box = im.getbbox()                     # sans les marges transparentes
+    # le logo est affiché en blanc sur le fond noir du site
+    alpha = im.getchannel("A")
+    gray = im.convert("L")
+    if alpha.getextrema()[0] == 255:
+        # pas de transparence : le fond devient transparent. Fond sombre (logo clair) : la
+        # luminosité donne l'opacité ; fond clair (logo foncé) : c'est l'inverse.
+        w, h = im.size
+        corners = [gray.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+        alpha = gray if sum(corners) / 4 < 128 else ImageOps.invert(gray)
+        log("Logo : fond %s rendu transparent." % ("sombre" if sum(corners) / 4 < 128 else "clair"))
+    else:
+        # déjà transparent : un logo foncé passerait inaperçu sur le noir, il est mis en blanc
+        px = [p for p in im.getdata() if p[3] > 128]
+        lum = sum(0.2126 * r + 0.7152 * g + 0.0722 * b for r, g, b, a in px) / max(1, len(px)) / 255
+        if lum >= 0.35:
+            alpha = None   # logo clair ou en couleur : gardé tel quel
+    if alpha is not None:
+        im = Image.merge("RGBA", (*[Image.new("L", im.size, 255)] * 3, alpha))
+    box = im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()   # sans les marges vides
     if box:
         im = im.crop(box)
     if im.height > LOGO_H:
         im = im.resize((max(1, round(im.width * LOGO_H / im.height)), LOGO_H), Image.LANCZOS)
-    # un logo noir ou gris foncé disparaîtrait sur le fond noir du site : il passe en blanc
-    px = [p for p in im.getdata() if p[3] > 128]
-    if px:
-        lum = sum(0.2126 * r + 0.7152 * g + 0.0722 * b for r, g, b, a in px) / len(px) / 255
-        sat = sum(max(r, g, b) - min(r, g, b) for r, g, b, a in px) / len(px) / 255
-        if lum < 0.35 and sat < 0.15:
-            im = Image.merge("RGBA", (*[Image.new("L", im.size, 255)] * 3, im.getchannel("A")))
-            log("Logo : foncé sur fond transparent, passé en blanc pour le fond noir du site.")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     im.save(out, "PNG", optimize=True)
-    state["logo"] = {"version": f["version"]}
+    state["logo"] = {"version": f["version"], "v": LOGO_V}
     log("Logo : publié (%d × %d px)." % im.size)
 
 

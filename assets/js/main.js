@@ -214,18 +214,6 @@
         };
         [wall.i0, wall.i1] = maxI >= 0 ? fit(minI, maxI, cols) : [0, cols - 1];
         [wall.j0, wall.j1] = maxJ >= 0 ? fit(minJ, maxJ, rows) : [0, rows - 1];
-        const b = board.getContext("2d"), half = lampS / 2, P = pitch * dpr, gap = Math.max(1, P * 0.08);
-        b.fillStyle = "rgba(10,10,10,0.85)";
-        b.strokeStyle = "rgba(255,255,255,0.03)";
-        b.lineWidth = 1;
-        for (let mj = wall.j0; mj + M - 1 <= wall.j1; mj += M) for (let mi = wall.i0; mi + M - 1 <= wall.i1; mi += M) {
-          const x = (ox + (mi - 0.5) * pitch) * dpr + gap / 2, y = (oy + (mj - 0.5) * pitch) * dpr + gap / 2;
-          b.fillRect(x, y, M * P - gap, M * P - gap);
-          b.strokeRect(x + 0.5, y + 0.5, M * P - gap - 1, M * P - gap - 1);
-        }
-        for (let j = wall.j0; j <= wall.j1; j++) for (let i = wall.i0; i <= wall.i1; i++) {
-          b.drawImage(lampOff, (ox + i * pitch) * dpr - half, (oy + j * pitch) * dpr - half);
-        }
         // one level per lamp of the matrix; every lamp starts cold and strikes up
         level = new Float32Array((wall.i1 - wall.i0 + 1) * (wall.j1 - wall.j0 + 1));
         // no two halogen lamps burn exactly alike: each one gets its own slight power
@@ -403,7 +391,7 @@
       lampOn = [];
       for (let i = 1; i <= LV; i++) {
         const a = i / LV, p = Math.pow(a, 0.6);
-        const glass = kelvin(1250 + 1950 * p), fil = kelvin(1500 + 2400 * p);
+        const glass = [255, 250, 244], fil = [255, 255, 255];   // white light
         const k = sprite();
         g = k.getContext("2d");
         // halo spilling around the can
@@ -438,8 +426,6 @@
       }
     }
 
-    const IDLE = 0.8;   // the logo's glow when the mouse is elsewhere: bright
-    const hoverable = window.matchMedia("(hover: hover)").matches;
 
     function drawLamps(now) {
       const dt = lastT ? Math.min(100, now - lastT) : 16;
@@ -452,8 +438,6 @@
       L.lit.globalCompositeOperation = "source-over";
       L.lit.clearRect(0, 0, canvas.width, canvas.height);
       L.lit.globalCompositeOperation = "lighter";
-      const lit = !spot || (reduce && !manual);
-      const R = Math.max(42, pitch * 5);   // a tight spot: a few lamps around the mouse
       const half = lampS / 2;
       const put = (x, y, v) => {
         const k = Math.round(v * LV);
@@ -461,17 +445,10 @@
       };
       // every lamp of the matrix: the spot lights them all, like a real light passing
       // over the wall; the logo's lamps also keep their own glow when the spot is elsewhere
-      const beam = manual || !hoverable;
       for (let j = wall.j0, n = 0; j <= wall.j1; j++) for (let i = wall.i0; i <= wall.i1; i++, n++) {
         const c = j * cols + i, logo = ink[c] === 1;
         const x = ox + i * pitch, y = oy + j * pitch;
-        let a;
-        if (lit) a = logo ? 1 : 0;
-        else {
-          const d = Math.hypot(x - sx, y - sy) / R;
-          const under = beam ? Math.max(0, 1 - d * d) : 0;    // the light under the spot
-          a = logo ? IDLE + (1 - IDLE) * under : under;       // under the spot, every lamp as bright as the logo
-        }
+        let a = logo ? 1 : 0;   // the logo, steady and white
         const w = worn.size && worn.get(c);
         if (w) {
           const u = (now - w.t) / w.d;
@@ -620,13 +597,13 @@
     }
 
     if (spot) {
-      // The follow-spot answers the mouse. Without a mouse (phones, tablets) it
-      // sweeps on its own; the halogen title, with a mouse, rests on a low glow.
-      // The automatic sweep and the erosion only run when the system allows motion.
+      // The follow-spot answers the mouse and sweeps on its own (not on the lamp
+      // title, which stays steady). The automatic sweep and the erosion only run
+      // when the system allows motion.
       let raf = 0, next = performance.now() + 1200, nextSpark = performance.now() + 600;
       const frame = (t) => {
         raf = 0;
-        if (!manual && !reduce && !(lamps && hoverable)) {
+        if (!manual && !reduce && !lamps) {
           const k = (t - t0) / 4200;
           sx = W * (0.5 + 0.42 * Math.sin(k));
           sy = H * (0.45 + 0.18 * Math.sin(k * 1.6));
@@ -639,13 +616,13 @@
         draw(t);
         if (!reduce || manual) raf = requestAnimationFrame(frame);
       };
-      box.addEventListener("pointermove", (e) => {
+      if (!lamps) box.addEventListener("pointermove", (e) => {
         if (e.pointerType === "touch") return;
         const rc = canvas.getBoundingClientRect();
         manual = true; sx = e.clientX - rc.left; sy = e.clientY - rc.top;
         if (!raf) raf = requestAnimationFrame(frame);
       });
-      box.addEventListener("pointerleave", () => {
+      if (!lamps) box.addEventListener("pointerleave", () => {
         manual = false; t0 = performance.now();
         if (reduce) { cancelAnimationFrame(raf); raf = 0; draw(performance.now()); }
       });
@@ -708,12 +685,10 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const place = (p) => { const f = p.facts; return f.Event || f["Événement"] || f.Place || f.Lieu || f.Type || ""; };
 
-  // the wall shows photos only; videos are kept for the project page
-  // and only one tile when the photos of a project repeat each other (p.wall)
+  // the wall shows one tile per prestation: its cover (first file; for a video, its first frame)
   const stills = (p) => {
-    const imgs = p.media.filter((m) => m.type === "image");
-    const all = imgs.length ? imgs : p.media.map((m) => ({ ...m, type: "image", src: m.poster }));
-    return p.wall ? p.wall.map((i) => all[i]).filter(Boolean) : all.slice(0, 3);
+    const m = p.media[0];
+    return m ? [m.type === "video" ? { ...m, type: "image", src: m.poster } : m] : [];
   };
 
   if (works) {
