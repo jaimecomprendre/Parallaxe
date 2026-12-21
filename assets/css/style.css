@@ -67,8 +67,10 @@ img, video { display: block; max-width: 100%; }
 /* the logo from Drive (assets/brand/logo.png), with the name beside it */
 .site-header .brand { display: flex; align-items: center; gap: 10px; }
 .site-header .brand img { display: block; height: 40px; width: auto; }
-/* the name in the typeface of the logo's "ä" (Times New Roman) */
-.site-header .brand span { font-family: "Times New Roman", Times, "Liberation Serif", serif; font-size: 22px; font-weight: 400; letter-spacing: 0; }
+/* the name in the site's mono, like the menu. line-height 1: with Geist Mono's
+   metrics the middle of the capitals is then the middle of the box, level with
+   the middle of the logo */
+.site-header .brand span { display: block; font-family: var(--f-mono); font-size: 13px; font-weight: 500; letter-spacing: 0.02em; line-height: 1; }
 
 .site-nav { justify-self: end; display: flex; gap: clamp(16px, 3vw, 32px); align-items: center; }
 .site-nav a { font-family: var(--f-mono); font-size: 12px; color: var(--grey); transition: color .2s; }
