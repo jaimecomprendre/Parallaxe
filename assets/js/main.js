@@ -198,18 +198,33 @@
         makeLamps();
         level = new Float32Array(onIdx.length); // every lamp starts cold and strikes up
         sparks.length = 0;
-        // the wall: square panels of 5 × 5 lamps, every lamp visible even when off
+        // the wall: square panels of 5 × 5 lamps, just around the logo, every lamp visible even when off
+        const M = 5, margin = 1;
+        let minI = cols, maxI = -1, minJ = rows, maxJ = -1;
+        for (const c of onIdx) {
+          const i = c % cols, j = (c - i) / cols;
+          if (i < minI) minI = i; if (i > maxI) maxI = i; if (j < minJ) minJ = j; if (j > maxJ) maxJ = j;
+        }
+        const fit = (lo, hi, max) => {        // whole panels, centred on the logo, inside the grid
+          const need = hi - lo + 1 + 2 * margin;
+          let n = Math.ceil(need / M) * M;
+          while (n > max) n -= M;
+          let a = Math.round((lo + hi + 1 - n) / 2);
+          a = Math.max(0, Math.min(max - n, a));
+          return [a, a + n - 1];
+        };
+        [wall.i0, wall.i1] = maxI >= 0 ? fit(minI, maxI, cols) : [0, cols - 1];
+        [wall.j0, wall.j1] = maxJ >= 0 ? fit(minJ, maxJ, rows) : [0, rows - 1];
         const b = board.getContext("2d"), half = lampS / 2, P = pitch * dpr, gap = Math.max(1, P * 0.08);
-        const M = 5, i0 = -((cols % M) >> 1), j0 = -((rows % M) >> 1); // panels centred on the wall
-        b.fillStyle = "rgba(10,10,10,0.72)";
-        b.strokeStyle = "rgba(255,255,255,0.045)";
+        b.fillStyle = "rgba(10,10,10,0.85)";
+        b.strokeStyle = "rgba(255,255,255,0.05)";
         b.lineWidth = 1;
-        for (let mj = j0; mj < rows; mj += M) for (let mi = i0; mi < cols; mi += M) {
+        for (let mj = wall.j0; mj + M - 1 <= wall.j1; mj += M) for (let mi = wall.i0; mi + M - 1 <= wall.i1; mi += M) {
           const x = (ox + (mi - 0.5) * pitch) * dpr + gap / 2, y = (oy + (mj - 0.5) * pitch) * dpr + gap / 2;
           b.fillRect(x, y, M * P - gap, M * P - gap);
           b.strokeRect(x + 0.5, y + 0.5, M * P - gap - 1, M * P - gap - 1);
         }
-        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        for (let j = wall.j0; j <= wall.j1; j++) for (let i = wall.i0; i <= wall.i1; i++) {
           b.drawImage(lampOff, (ox + i * pitch) * dpr - half, (oy + j * pitch) * dpr - half);
         }
       } else if (ds.board !== "false") {
@@ -284,7 +299,9 @@
     /* ---- erosion: single LEDs come loose and step outward ---- */
 
     const rand = (a, b) => a + Math.random() * (b - a);
-    const freeCell = (i, j) => i >= 0 && j >= 0 && i < cols && j < rows && !ink[j * cols + i];
+    const wall = { i0: 0, i1: 1e9, j0: 0, j1: 1e9 };   // the lamp matrix (halogen title): the panels around the logo
+    const freeCell = (i, j) => i >= 0 && j >= 0 && i < cols && j < rows && !ink[j * cols + i]
+      && (!lamps || (i >= wall.i0 && i <= wall.i1 && j >= wall.j0 && j <= wall.j1));
 
     function loosen(t) {
       if (!edges.length) return;
@@ -410,7 +427,8 @@
     const sparks = [];
     function spark(t) {
       for (let tries = 0; tries < 10; tries++) {
-        const i = Math.floor(Math.random() * cols), j = Math.floor(Math.random() * rows);
+        const i = wall.i0 + Math.floor(Math.random() * (wall.i1 - wall.i0 + 1));
+        const j = wall.j0 + Math.floor(Math.random() * (wall.j1 - wall.j0 + 1));
         if (ink[j * cols + i] || sparks.some((s) => s.i === i && s.j === j)) continue;
         sparks.push({ i, j, t, peak: rand(0.3, 1), d: rand(900, 2400) });
         return;
