@@ -456,7 +456,7 @@
         if (k >= 1) ctx.drawImage(lampOn[Math.min(LV, k) - 1], x * dpr - half, y * dpr - half);
       };
       // every lamp of the matrix: the spot lights them all, like a real light passing
-      // over the wall; the logo's lamps also keep their own glow, and stay a little brighter
+      // over the wall; the logo's lamps also keep their own glow when the spot is elsewhere
       const beam = manual || !hoverable;
       for (let j = wall.j0, n = 0; j <= wall.j1; j++) for (let i = wall.i0; i <= wall.i1; i++, n++) {
         const c = j * cols + i, logo = ink[c] === 1;
@@ -466,7 +466,7 @@
         else {
           const d = Math.hypot(x - sx, y - sy) / R;
           const under = beam ? Math.max(0, 1 - d * d) : 0;    // the light under the spot
-          a = logo ? IDLE + (1 - IDLE) * under : 0.6 * under;          // without the mouse, only the logo glows, low
+          a = logo ? IDLE + (1 - IDLE) * under : under;           // under the spot, every lamp as bright as the logo          // without the mouse, only the logo glows, low
         }
         const w = worn.size && worn.get(c);
         if (w) {
