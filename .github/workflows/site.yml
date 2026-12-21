@@ -64,6 +64,9 @@ jobs:
         run: |
           mkdir _site
           cp -R *.html assets _site/
+          # new URLs for the CSS and scripts at every deploy, so browsers never keep an old version
+          v="${GITHUB_SHA::7}-${{ github.run_number }}"
+          sed -i -E "s#(assets/[a-z/]+\.(js|css))\"#\1?v=$v\"#g" _site/*.html
 
       - uses: actions/upload-pages-artifact@v4
         if: steps.commit.outputs.changed == 'true' || github.event_name != 'schedule'
