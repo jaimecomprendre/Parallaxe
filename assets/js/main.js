@@ -88,7 +88,7 @@
       canvas.style.width = W + "px"; canvas.style.height = H + "px";
 
       const basePitch = ds.pitch ? +ds.pitch
-        : lamps ? (W < 600 ? 8 : W < 1000 ? 11 : 14)   // lamps: bigger, so each one reads as a lamp
+        : lamps ? (W < 600 ? 4.5 : W < 1000 ? 6 : 7.5)   // lamps: fine points, a minimal light wall
         : W < 600 ? 4 : W < 1000 ? 5 : 6;
       const padX = ds.pad !== undefined ? +ds.pad : W < 600 ? 20 : 40;
       const padBottom = spot && box.querySelector(".hero-caption") ? (W < 600 ? 70 : 64) : 0;
@@ -346,7 +346,7 @@
     // one sprite for the cold lamp, and one per brightness step for the lit lamp
     function makeLamps() {
       const R = pitch * dpr, rc = R * 0.46;   // cell and can radius, device px
-      lampS = Math.ceil(R * 2.8);
+      lampS = Math.ceil(R * 2.2);
       const c = lampS / 2;
       const sprite = () => { const k = document.createElement("canvas"); k.width = k.height = lampS; return k; };
       const rgba = (x, a) => `rgba(${x[0] | 0},${x[1] | 0},${x[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
@@ -362,7 +362,7 @@
         g = k.getContext("2d");
         // halo spilling around the can
         gr = g.createRadialGradient(c, c, rc * 0.5, c, c, c);
-        gr.addColorStop(0, rgba(glass, 0.24 * a));
+        gr.addColorStop(0, rgba(glass, 0.14 * a));
         gr.addColorStop(1, rgba(glass, 0));
         g.fillStyle = gr; g.fillRect(0, 0, lampS, lampS);
         // the lens: hot centre, reflector, darker edge

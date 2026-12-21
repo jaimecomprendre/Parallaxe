@@ -696,6 +696,44 @@ def sync_materiel(raw_csv, password, state, drive=None, base_dir=None):
     log("Parc matériel : chiffré et publié (%d lignes, %d images)." % (len(inv["rows"]), sum(1 for i in images if i)))
 
 
+# ---------------------------------------------------------------- logo
+
+OUT_LOGO = "assets/brand/logo.png"
+LOGO_NAME = "logo parallaxe vf.png"   # le fichier à prendre dans le dossier du logo
+LOGO_H = 120                           # hauteur en px (affiché à 28 px : net sur les écrans haute densité)
+
+
+def sync_logo(drive, folder_id, state):
+    files = [f for f in drive.children(folder_id) if not f["folder"]]
+    want = fold(re.sub(r"\s+", " ", LOGO_NAME))
+    f = next((f for f in files if fold(re.sub(r"\s+", " ", f["name"])) == want), None)
+    if not f:
+        log("Logo : « %s » introuvable dans le dossier (fichiers : %s)." % (LOGO_NAME, ", ".join(x["name"] for x in files) or "aucun"))
+        return
+    out = os.path.join(SITE, OUT_LOGO)
+    if (state.get("logo") or {}).get("version") == f["version"] and os.path.exists(out):
+        log("Logo : inchangé.")
+        return
+    im = ImageOps.exif_transpose(Image.open(io.BytesIO(drive.read(f)))).convert("RGBA")
+    box = im.getbbox()                     # sans les marges transparentes
+    if box:
+        im = im.crop(box)
+    if im.height > LOGO_H:
+        im = im.resize((max(1, round(im.width * LOGO_H / im.height)), LOGO_H), Image.LANCZOS)
+    # un logo noir ou gris foncé disparaîtrait sur le fond noir du site : il passe en blanc
+    px = [p for p in im.getdata() if p[3] > 128]
+    if px:
+        lum = sum(0.2126 * r + 0.7152 * g + 0.0722 * b for r, g, b, a in px) / len(px) / 255
+        sat = sum(max(r, g, b) - min(r, g, b) for r, g, b, a in px) / len(px) / 255
+        if lum < 0.35 and sat < 0.15:
+            im = Image.merge("RGBA", (*[Image.new("L", im.size, 255)] * 3, im.getchannel("A")))
+            log("Logo : foncé sur fond transparent, passé en blanc pour le fond noir du site.")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    im.save(out, "PNG", optimize=True)
+    state["logo"] = {"version": f["version"]}
+    log("Logo : publié (%d × %d px)." % im.size)
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -723,6 +761,7 @@ def main():
     log("  " + seen("DRIVE_FOLDER_ID", env("DRIVE_FOLDER_ID") and drive_id(env("DRIVE_FOLDER_ID"))))
     log("  " + seen("MATERIEL_SHEET_ID", env("MATERIEL_SHEET_ID") and drive_id(env("MATERIEL_SHEET_ID"))))
     log("  " + seen("MATERIEL_PASSWORD", env("MATERIEL_PASSWORD") and "présent"))
+    log("  " + seen("LOGO_FOLDER_ID", env("LOGO_FOLDER_ID") and drive_id(env("LOGO_FOLDER_ID"))))
 
     drive = Drive(sa) if sa else None
     if drive:
@@ -737,6 +776,9 @@ def main():
         sync_prestations(drive, drive_id(env("DRIVE_FOLDER_ID")), state)
     else:
         log("Prestations : Drive non configuré (GOOGLE_SERVICE_ACCOUNT, DRIVE_FOLDER_ID), rien à faire.")
+
+    if drive and env("LOGO_FOLDER_ID"):
+        sync_logo(drive, drive_id(env("LOGO_FOLDER_ID")), state)
 
     password = env("MATERIEL_PASSWORD")
     raw = None

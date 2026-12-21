@@ -64,6 +64,10 @@ img, video { display: block; max-width: 100%; }
 
 .site-header .brand { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; justify-self: start; transition: color .2s; }
 .site-header .brand:hover { color: var(--cream); }
+/* the logo from Drive (assets/brand/logo.png); the name shows only while there is none */
+.site-header .brand { display: flex; align-items: center; }
+.site-header .brand img { display: block; height: 28px; width: auto; }
+.site-header .brand img + span { display: none; }
 
 .site-nav { justify-self: end; display: flex; gap: clamp(16px, 3vw, 32px); align-items: center; }
 .site-nav a { font-family: var(--f-mono); font-size: 12px; color: var(--grey); transition: color .2s; }
@@ -233,7 +237,8 @@ img, video { display: block; max-width: 100%; }
 
 .text-page { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 24px 0 96px; }
 .text-page .lead { margin-bottom: 1.4em; }
-.text-page .lead { font-size: clamp(20px, 2vw, 26px); line-height: 1.4; letter-spacing: -0.015em; max-width: 34ch; }
+/* same type as the project pages: the mono text face, not a large sans lead */
+.text-page .lead { font-family: var(--f-mono); font-size: 13px; line-height: 1.75; letter-spacing: 0.01em; color: #c4c4c4; max-width: 62ch; }
 .text-page p { max-width: 62ch; color: #cfcfcf; }
 .text-page p + p { margin-top: 1em; }
 

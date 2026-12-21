@@ -41,6 +41,7 @@ jobs:
           DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID || secrets.DRIVE_FOLDER_ID }}
           MATERIEL_SHEET_ID: ${{ vars.MATERIEL_SHEET_ID || secrets.MATERIEL_SHEET_ID }}
           MATERIEL_PASSWORD: ${{ secrets.MATERIEL_PASSWORD || vars.MATERIEL_PASSWORD }}
+          LOGO_FOLDER_ID: ${{ vars.LOGO_FOLDER_ID || secrets.LOGO_FOLDER_ID }}
         run: python tools/sync_drive.py
 
       - name: Enregistre les changements
