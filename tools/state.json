@@ -94,6 +94,27 @@
    "slug": "2026-11-distrikt-cabaret-sauvage",
    "text": {}
   },
+  "1Jf5M_Km9qcvlbDBXkstHr63yvMyTUCOX": {
+   "files": {
+    "1U8SJgOwEp4D_fhh80xNy2iHkBwmkR2QJ": {
+     "base": "vid-80441a7ed9",
+     "h": 360,
+     "taken": null,
+     "type": "video",
+     "version": "f49acb41fbc34f1daffbb0878a5d572a",
+     "w": 360
+    },
+    "1gNy7J1i4SKpHqFBmhI1XWERR2X_12dUy": {
+     "base": "img-70c694071f",
+     "h": 1365,
+     "taken": null,
+     "version": "c48fd108ff2690c77b78775e676fdb8e",
+     "w": 1365
+    }
+   },
+   "slug": "2023-07-cp23",
+   "text": {}
+  },
   "1KfNDTBywd473zOE8nbwFWqywyUC-_-gB": {
    "files": {
     "11I1jZU8gxPLhhuAPpjdEVqBPQep26y9f": {
@@ -155,13 +176,12 @@
   },
   "1OWKD5yGVqYlLxAEUdZYReR2dDT079GT1": {
    "files": {
-    "1FThmv6W2g3QFsLjphxqJNGdRVaMcQlod": {
-     "base": "vid-15b7918297",
-     "h": 1080,
+    "1D3AvmKnhZ6RW-cBVfYMX5_Miu_Xiv7QX": {
+     "base": "img-edae135113",
+     "h": 1333,
      "taken": null,
-     "type": "video",
-     "version": "56dc9db440e54a035f4e734ac8812e17",
-     "w": 1920
+     "version": "e38edcc8b6299f5ee244b18bd794815e",
+     "w": 2000
     },
     "1IBiHrrjmwMJu-nxFdKYOD1S9sGlA347d": {
      "base": "vid-3bef687b2b",
@@ -170,6 +190,20 @@
      "type": "video",
      "version": "b381d4c9abe567de09a953bbfe46d374",
      "w": 1920
+    },
+    "1J8RgWIZ3cSa24KFDlvaCL5wpWhEMPRaI": {
+     "base": "img-1b590382e6",
+     "h": 1333,
+     "taken": null,
+     "version": "e2878fdb3795595a6bad0f2b14420952",
+     "w": 2000
+    },
+    "1gzzHoySAJnmbS3mMBlsps5cmF_X-PqR9": {
+     "base": "img-a661c48a6b",
+     "h": 2000,
+     "taken": null,
+     "version": "9d4813ef63032c5c4d2ab8df8bac36c7",
+     "w": 1333
     }
    },
    "slug": "2026-12-culotte",
@@ -222,6 +256,34 @@
     }
    },
    "slug": "2026-12-hors-sol-trabendo",
+   "text": {}
+  },
+  "1hSFWKFR8hUXM1RzLIPzf1lWCXz8gPnln": {
+   "files": {
+    "19Ze6TynybXWZhwZXNssfb_f5P05g3KkF": {
+     "base": "img-34abf96c06",
+     "h": 1024,
+     "taken": null,
+     "version": "a8801af6a59520c76934529f6899bb87",
+     "w": 1365
+    },
+    "1JA1-vr5wJwgKOvDZaIyJXPizOOOuWyeK": {
+     "base": "vid-e092c95f36",
+     "h": 720,
+     "taken": null,
+     "type": "video",
+     "version": "d602e52a738176e02f8555a1cf699808",
+     "w": 720
+    },
+    "1S8M1Onw5PtPxQE9R4SByAhDTD3CTWzX1": {
+     "base": "img-f4ba7219ed",
+     "h": 768,
+     "taken": null,
+     "version": "978a99de2dd33c44d979df73ce70652d",
+     "w": 768
+    }
+   },
+   "slug": "2025-07-cp25",
    "text": {}
   },
   "1jRmURQMONWzjuoKGx08wlxKG9sex1X7U": {

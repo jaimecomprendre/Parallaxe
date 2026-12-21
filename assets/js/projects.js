@@ -42,12 +42,12 @@ window.PROJECTS = [
   "intent": "",
   "media": [
    {
-    "type": "video",
-    "src": "assets/prestations/2026-12-culotte/vid-15b7918297.mp4",
-    "poster": "assets/prestations/2026-12-culotte/vid-15b7918297.jpg",
-    "thumb": "assets/prestations/2026-12-culotte/vid-15b7918297-t.jpg",
-    "w": 1920,
-    "h": 1080
+    "type": "image",
+    "src": "assets/prestations/2026-12-culotte/img-edae135113.jpg",
+    "thumb": "assets/prestations/2026-12-culotte/img-edae135113-t.jpg",
+    "w": 2000,
+    "h": 1333,
+    "credit": "Luc Bertrand"
    },
    {
     "type": "video",
@@ -56,6 +56,22 @@ window.PROJECTS = [
     "thumb": "assets/prestations/2026-12-culotte/vid-3bef687b2b-t.jpg",
     "w": 1920,
     "h": 1080
+   },
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-12-culotte/img-a661c48a6b.jpg",
+    "thumb": "assets/prestations/2026-12-culotte/img-a661c48a6b-t.jpg",
+    "w": 1333,
+    "h": 2000,
+    "credit": "Luc Bertrand - 9"
+   },
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-12-culotte/img-1b590382e6.jpg",
+    "thumb": "assets/prestations/2026-12-culotte/img-1b590382e6-t.jpg",
+    "w": 2000,
+    "h": 1333,
+    "credit": "Luc Bertrand - 14"
    }
   ]
  },
@@ -231,6 +247,63 @@ window.PROJECTS = [
     "h": 2000
    }
   ]
+ },
+ {
+  "slug": "2025-07-cp25",
+  "title": "CP25",
+  "year": 2025,
+  "month": "2025-07",
+  "facts": {},
+  "intent": "",
+  "media": [
+   {
+    "type": "image",
+    "src": "assets/prestations/2025-07-cp25/img-34abf96c06.jpg",
+    "thumb": "assets/prestations/2025-07-cp25/img-34abf96c06-t.jpg",
+    "w": 1365,
+    "h": 1024
+   },
+   {
+    "type": "image",
+    "src": "assets/prestations/2025-07-cp25/img-f4ba7219ed.jpg",
+    "thumb": "assets/prestations/2025-07-cp25/img-f4ba7219ed-t.jpg",
+    "w": 768,
+    "h": 768
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2025-07-cp25/vid-e092c95f36.mp4",
+    "poster": "assets/prestations/2025-07-cp25/vid-e092c95f36.jpg",
+    "thumb": "assets/prestations/2025-07-cp25/vid-e092c95f36-t.jpg",
+    "w": 720,
+    "h": 720
+   }
+  ]
+ },
+ {
+  "slug": "2023-07-cp23",
+  "title": "CP23",
+  "year": 2023,
+  "month": "2023-07",
+  "facts": {},
+  "intent": "",
+  "media": [
+   {
+    "type": "image",
+    "src": "assets/prestations/2023-07-cp23/img-70c694071f.jpg",
+    "thumb": "assets/prestations/2023-07-cp23/img-70c694071f-t.jpg",
+    "w": 1365,
+    "h": 1365
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2023-07-cp23/vid-80441a7ed9.mp4",
+    "poster": "assets/prestations/2023-07-cp23/vid-80441a7ed9.jpg",
+    "thumb": "assets/prestations/2023-07-cp23/vid-80441a7ed9-t.jpg",
+    "w": 360,
+    "h": 360
+   }
+  ]
  }
 ];
 
@@ -242,7 +315,7 @@ window.HERO = [
  },
  {
   "slug": "2026-12-culotte",
-  "src": "assets/prestations/2026-12-culotte/vid-15b7918297.jpg"
+  "src": "assets/prestations/2026-12-culotte/img-edae135113.jpg"
  },
  {
   "slug": "2026-11-useless-seconds",
@@ -263,5 +336,13 @@ window.HERO = [
  {
   "slug": "2026-07-cp26",
   "src": "assets/prestations/2026-07-cp26/vid-3cc5bbab42.jpg"
+ },
+ {
+  "slug": "2025-07-cp25",
+  "src": "assets/prestations/2025-07-cp25/img-34abf96c06.jpg"
+ },
+ {
+  "slug": "2023-07-cp23",
+  "src": "assets/prestations/2023-07-cp23/img-70c694071f.jpg"
  }
 ];
