@@ -2,6 +2,38 @@
 // Ne pas modifier à la main : les changements seraient écrasés à la prochaine synchronisation.
 window.PROJECTS = [
  {
+  "slug": "2026-12-hors-sol-trabendo",
+  "title": "Hors Sol Trabendo",
+  "year": 2026,
+  "month": "2026-12",
+  "facts": {},
+  "intent": "",
+  "media": [
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-12-hors-sol-trabendo/img-13d2d128bd.jpg",
+    "thumb": "assets/prestations/2026-12-hors-sol-trabendo/img-13d2d128bd-t.jpg",
+    "w": 1500,
+    "h": 2000
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-12-hors-sol-trabendo/vid-302d30f703.mp4",
+    "poster": "assets/prestations/2026-12-hors-sol-trabendo/vid-302d30f703.jpg",
+    "thumb": "assets/prestations/2026-12-hors-sol-trabendo/vid-302d30f703-t.jpg",
+    "w": 1920,
+    "h": 1080
+   },
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-12-hors-sol-trabendo/img-147d9f5666.jpg",
+    "thumb": "assets/prestations/2026-12-hors-sol-trabendo/img-147d9f5666-t.jpg",
+    "w": 2000,
+    "h": 1500
+   }
+  ]
+ },
+ {
   "slug": "2026-12-culotte",
   "title": "Culotte",
   "year": 2026,
@@ -204,6 +236,10 @@ window.PROJECTS = [
 
 // Photos du fond de l'accueil
 window.HERO = [
+ {
+  "slug": "2026-12-hors-sol-trabendo",
+  "src": "assets/prestations/2026-12-hors-sol-trabendo/img-13d2d128bd.jpg"
+ },
  {
   "slug": "2026-12-culotte",
   "src": "assets/prestations/2026-12-culotte/vid-15b7918297.jpg"

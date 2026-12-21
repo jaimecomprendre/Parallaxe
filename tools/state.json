@@ -193,6 +193,34 @@
    "slug": "2026-07-cp26",
    "text": {}
   },
+  "1hIyOGK5VqDo_oEmqJyGAqqZDcUGD0RxT": {
+   "files": {
+    "187ApiyNuKsTagr-PmJ7FfPXd6M1tkitR": {
+     "base": "vid-302d30f703",
+     "h": 1080,
+     "taken": null,
+     "type": "video",
+     "version": "dd11e3c0b3e0e9b57bebe4edb222c876",
+     "w": 1920
+    },
+    "1Bv5GgW0jGxggCIJsGCDj_WFoVb9UGNYP": {
+     "base": "img-13d2d128bd",
+     "h": 2000,
+     "taken": "2026-12-19",
+     "version": "5dd43d56c855e167e365cf1ed5bc5cef",
+     "w": 1500
+    },
+    "1JhqRgLY31YmrWkvrC7UGU52vH2sx9RZy": {
+     "base": "img-147d9f5666",
+     "h": 1500,
+     "taken": "2026-12-19",
+     "version": "3629212ba713b4edbc1991e4ac287d8f",
+     "w": 2000
+    }
+   },
+   "slug": "2026-12-hors-sol-trabendo",
+   "text": {}
+  },
   "1jRmURQMONWzjuoKGx08wlxKG9sex1X7U": {
    "files": {
     "14VByKmkdGOF-1MgNMiAU0XvXsPuK7ccv": {
