@@ -88,7 +88,7 @@
       canvas.style.width = W + "px"; canvas.style.height = H + "px";
 
       const basePitch = ds.pitch ? +ds.pitch
-        : lamps ? (W < 600 ? 7 : W < 1000 ? 9.5 : 12)   // lamps: a low-resolution wall of matrix panels
+        : lamps ? (W < 600 ? 5 : W < 1000 ? 6.5 : 8)   // lamps: dense enough for a clean logo
         : W < 600 ? 4 : W < 1000 ? 5 : 6;
       const padX = ds.pad !== undefined ? +ds.pad : W < 600 ? 20 : 40;
       const padBottom = spot && box.querySelector(".hero-caption") ? (W < 600 ? 70 : 64) : 0;
@@ -493,7 +493,7 @@
        the middle of the logo in successive fainter copies (a zoom blur). From the
        front, it reads as shafts of light coming out of each lamp towards the
        viewer, longer at the edges of the wall, plus a soft bloom around them. */
-    const BEAM = { scale: 4, steps: 16, stretch: 0.032, decay: 0.86, strength: 0.34, bloom: 0.45, fade: 0.2 };
+    const BEAM = { scale: 4, steps: 13, stretch: 0.022, decay: 0.86, strength: 0.34, bloom: 0.45, fade: 0.2 };
     let layer = null;
     function lightLayer() {
       const w = canvas.width, h = canvas.height;
