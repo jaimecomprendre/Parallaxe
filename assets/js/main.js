@@ -216,7 +216,7 @@
         [wall.j0, wall.j1] = maxJ >= 0 ? fit(minJ, maxJ, rows) : [0, rows - 1];
         const b = board.getContext("2d"), half = lampS / 2, P = pitch * dpr, gap = Math.max(1, P * 0.08);
         b.fillStyle = "rgba(10,10,10,0.85)";
-        b.strokeStyle = "rgba(255,255,255,0.05)";
+        b.strokeStyle = "rgba(255,255,255,0.03)";
         b.lineWidth = 1;
         for (let mj = wall.j0; mj + M - 1 <= wall.j1; mj += M) for (let mi = wall.i0; mi + M - 1 <= wall.i1; mi += M) {
           const x = (ox + (mi - 0.5) * pitch) * dpr + gap / 2, y = (oy + (mj - 0.5) * pitch) * dpr + gap / 2;
@@ -388,14 +388,14 @@
       lampOff = sprite();
       let g = lampOff.getContext("2d"), gr;
       gr = g.createRadialGradient(c - rc * 0.2, c - rc * 0.25, 0, c, c, rc);
-      gr.addColorStop(0, "rgba(58,54,50,1)");
-      gr.addColorStop(0.55, "rgba(30,28,27,1)");
-      gr.addColorStop(1, "rgba(14,14,14,1)");
+      gr.addColorStop(0, "rgba(34,32,30,1)");
+      gr.addColorStop(0.55, "rgba(20,19,18,1)");
+      gr.addColorStop(1, "rgba(11,11,11,1)");
       disc(g, rc, gr);
-      g.strokeStyle = "rgba(255,255,255,0.07)";
+      g.strokeStyle = "rgba(255,255,255,0.035)";
       g.lineWidth = Math.max(0.6, R * 0.04);
       g.beginPath(); g.arc(c, c, rc * 0.96, 0, 6.2832); g.stroke();
-      disc(g, rc * 0.18, "rgba(120,112,104,0.55)");
+      disc(g, rc * 0.18, "rgba(90,84,78,0.3)");
 
       // lit: about 3200 K at full power, down to a deep orange-red when dimmed
       lampOn = [];
@@ -436,7 +436,7 @@
       }
     }
 
-    const IDLE = 0.3;   // the logo's glow when the mouse is elsewhere
+    const IDLE = 0.8;   // the logo's glow when the mouse is elsewhere: bright
     const hoverable = window.matchMedia("(hover: hover)").matches;
 
     function drawLamps(now) {
@@ -449,7 +449,7 @@
       ctx.drawImage(board, 0, 0);
       ctx.globalCompositeOperation = "lighter";
       const lit = !spot || (reduce && !manual);
-      const R = Math.max(160, Math.min(W, 1200) * 0.24);
+      const R = Math.max(42, pitch * 5);   // a tight spot: a few lamps around the mouse
       const half = lampS / 2;
       const put = (x, y, v) => {
         const k = Math.round(v * LV);
@@ -466,7 +466,7 @@
         else {
           const d = Math.hypot(x - sx, y - sy) / R;
           const under = beam ? Math.max(0, 1 - d * d) : 0;    // the light under the spot
-          a = logo ? IDLE + (1 - IDLE) * under : 0.78 * under;          // without the mouse, only the logo glows, low
+          a = logo ? IDLE + (1 - IDLE) * under : 0.6 * under;          // without the mouse, only the logo glows, low
         }
         const w = worn.size && worn.get(c);
         if (w) {
