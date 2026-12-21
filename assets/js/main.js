@@ -488,34 +488,59 @@
       ctx.globalCompositeOperation = "source-over";
     }
 
-    /* Beams in the haze: every lit lamp throws the same short, soft beam towards
-       the viewer. The light of the lamps is shrunk to 1/4 and 1/8 of the
-       resolution and drawn back at full size: the smaller copy spreads further and
-       fainter. Same length for every lamp, wherever it is on the wall. */
-    const BEAM = { near: 0.32, far: 0.2 };
+    /* Beams in the haze, as with halogen lamps in a smoky room: the light of the
+       lit lamps, blurred at a quarter of the resolution, is stretched outward from
+       the middle of the logo in successive fainter copies (a zoom blur). From the
+       front, it reads as shafts of light coming out of each lamp towards the
+       viewer, longer at the edges of the wall, plus a soft bloom around them. */
+    const BEAM = { scale: 4, steps: 13, stretch: 0.017, decay: 0.86, strength: 0.3, bloom: 0.18, fade: 0.2 };
     let layer = null;
     function lightLayer() {
       const w = canvas.width, h = canvas.height;
       if (!layer || layer.w !== w || layer.h !== h) {
-        const mk = (cw, ch) => { const c = document.createElement("canvas"); c.width = Math.max(1, cw); c.height = Math.max(1, ch); return c; };
+        const mk = (cw, ch) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; return c; };
         const litCanvas = mk(w, h);
-        const q = mk(Math.round(w / 4), Math.round(h / 4)), e = mk(Math.round(w / 8), Math.round(h / 8));
-        layer = { w, h, litCanvas, lit: litCanvas.getContext("2d"), q, qc: q.getContext("2d"), e, ec: e.getContext("2d") };
+        const rw = Math.max(1, Math.round(w / BEAM.scale)), rh = Math.max(1, Math.round(h / BEAM.scale));
+        const small = mk(rw, rh), acc = mk(rw, rh);
+        layer = { w, h, rw, rh, litCanvas, lit: litCanvas.getContext("2d"),
+          small, sm: small.getContext("2d"), acc, ac: acc.getContext("2d") };
       }
       return layer;
     }
     function beams(L) {
-      const { q, qc, e, ec } = L;
-      qc.clearRect(0, 0, q.width, q.height);
-      qc.drawImage(L.litCanvas, 0, 0, q.width, q.height);
-      ec.clearRect(0, 0, e.width, e.height);
-      ec.drawImage(q, 0, 0, e.width, e.height);
+      const { rw, rh, sm, ac } = L;
+      sm.globalCompositeOperation = "source-over";
+      sm.clearRect(0, 0, rw, rh);
+      sm.drawImage(L.litCanvas, 0, 0, rw, rh);
+      // the vanishing point: the middle of the lamp wall
+      const cx = (ox + (wall.i0 + wall.i1) / 2 * pitch) * dpr / BEAM.scale;
+      const cy = (oy + (wall.j0 + wall.j1) / 2 * pitch) * dpr / BEAM.scale;
+      ac.globalCompositeOperation = "source-over";
+      ac.globalAlpha = 1;
+      ac.clearRect(0, 0, rw, rh);
+      ac.globalCompositeOperation = "lighter";
+      ac.globalAlpha = BEAM.bloom;
+      ac.drawImage(L.small, 0, 0);
+      for (let k = 1; k <= BEAM.steps; k++) {
+        const z = 1 + k * BEAM.stretch;
+        ac.globalAlpha = BEAM.strength * Math.pow(BEAM.decay, k);
+        ac.drawImage(L.small, cx * (1 - z), cy * (1 - z), rw * z, rh * z);
+      }
+      ac.globalAlpha = 1;
+      // the beams die out before the edges of the frame instead of being cut there
+      ac.globalCompositeOperation = "destination-in";
+      for (const [x1, y1] of [[rw, 0], [0, rh]]) {
+        const g = ac.createLinearGradient(0, 0, x1, y1), f = BEAM.fade;
+        g.addColorStop(0, "rgba(0,0,0,0)");
+        g.addColorStop(f, "rgba(0,0,0,1)");
+        g.addColorStop(1 - f, "rgba(0,0,0,1)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ac.fillStyle = g;
+        ac.fillRect(0, 0, rw, rh);
+      }
+      ac.globalCompositeOperation = "source-over";
       ctx.imageSmoothingEnabled = true;
-      ctx.globalAlpha = BEAM.near;
-      ctx.drawImage(q, 0, 0, canvas.width, canvas.height);
-      ctx.globalAlpha = BEAM.far;
-      ctx.drawImage(e, 0, 0, canvas.width, canvas.height);
-      ctx.globalAlpha = 1;
+      ctx.drawImage(L.acc, 0, 0, canvas.width, canvas.height);
     }
 
     function draw(now) {
