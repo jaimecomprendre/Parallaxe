@@ -25,6 +25,9 @@ Prestations/
 - Le premier fichier (par ordre de nom) sert de couverture : c'est elle qui
   s'affiche dans la liste des prestations et en fond de l'accueil. Pour choisir l'ordre,
   numéroter les fichiers : `01`, `02`, … JPEG, PNG, WebP et HEIC (iPhone) sont acceptés.
+- **Crédit photo** : terminer le nom du fichier par `crédit:Luc Bertrand` (ou
+  `credit_Luc_Bertrand`, `©Luc Bertrand`) affiche « © Luc Bertrand » en bas à droite
+  de la photo ou de la vidéo, par exemple `03-scène crédit:Luc Bertrand.jpg`.
 - Les vidéos (MP4, MOV…) sont converties pour le web et passent en boucle, sans le son.
   Une vidéo de plus de 90 Mo après conversion est ignorée.
 - Le fichier texte peut commencer par une petite fiche, séparée de la

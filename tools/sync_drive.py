@@ -388,6 +388,20 @@ SELECTION = ("selection", "selections", "select")   # nom du sous-dossier publi�
 DATED = re.compile(r"^\s*((?:19|20)\d{2})[\s\-_.]*(0[1-9]|1[0-2])(?!\d)[\s\-_.,–—:]*(.*)$")
 
 
+# « 03-scène crédit:Luc Bertrand.jpg », « 03 credit_Luc_Bertrand.mp4 », « 03 ©Luc Bertrand.jpg »
+CREDIT = re.compile(r"(?:^|[\s_\-.(\[])(?:cr[ée]dits?[\s:=_\-]|©|\(c\))[\s:=_\-]*(.+?)[\s)\]]*$", re.I)
+
+
+def credit(filename):
+    """Le crédit écrit à la fin du nom de fichier, ou None."""
+    stem = os.path.splitext(unicodedata.normalize("NFC", filename.split("/")[-1]))[0]
+    m = CREDIT.search(stem)
+    if not m:
+        return None
+    name = re.sub(r"\s+", " ", m.group(1).replace("_", " ")).strip(" -.")
+    return name or None
+
+
 def outputs(meta):
     exts = (".mp4", ".jpg", "-t.jpg") if meta.get("type") == "video" else (".jpg", "-t.jpg")
     return [meta["base"] + e for e in exts]
@@ -464,10 +478,14 @@ def sync_prestations(src, root_id, state):
             done[f["id"]] = meta
             path = "%s/%s/%s" % (OUT_MEDIA, slug, base)
             if video:
-                media.append({"type": "video", "src": path + ".mp4", "poster": path + ".jpg",
-                              "thumb": path + "-t.jpg", "w": meta["w"], "h": meta["h"]})
+                m = {"type": "video", "src": path + ".mp4", "poster": path + ".jpg",
+                     "thumb": path + "-t.jpg", "w": meta["w"], "h": meta["h"]}
             else:
-                media.append({"type": "image", "src": path + ".jpg", "thumb": path + "-t.jpg", "w": meta["w"], "h": meta["h"]})
+                m = {"type": "image", "src": path + ".jpg", "thumb": path + "-t.jpg", "w": meta["w"], "h": meta["h"]}
+            c = credit(f["name"])
+            if c:
+                m["credit"] = c
+            media.append(m)
         if not media:
             continue
 

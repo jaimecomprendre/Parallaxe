@@ -664,7 +664,10 @@
     const n = media.length;
     const pad = (x) => String(x).padStart(2, "0");
     track.innerHTML = media.map((m, k) =>
-      `<figure class="car-slide" role="group" aria-roledescription="slide" aria-label="${k + 1} / ${n}">${mediaEl(m, "", k < 2)}</figure>`).join("");
+      `<figure class="car-slide" role="group" aria-roledescription="slide" aria-label="${k + 1} / ${n}">
+        <div class="car-pic" style="--r:${m.w && m.h ? m.w / m.h : 1.5}">${mediaEl(m, "", k < 2)}${m.credit
+          ? `<figcaption class="credit mono">© ${esc(m.credit)}</figcaption>` : ""}</div>
+      </figure>`).join("");
     thumbs.innerHTML = n > 1 ? media.map((m, k) =>
       `<button type="button" aria-label="${T.photo} ${k + 1}"><img src="${m.thumb || m.poster}" alt="" loading="lazy" decoding="async"></button>`).join("") : "";
     root.classList.toggle("single", n < 2);
