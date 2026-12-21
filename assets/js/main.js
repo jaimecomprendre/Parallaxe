@@ -516,7 +516,7 @@
        the middle of the logo in successive fainter copies (a zoom blur). From the
        front, it reads as shafts of light coming out of each lamp towards the
        viewer, longer at the edges of the wall, plus a soft bloom around them. */
-    const BEAM = { scale: 4, steps: 16, stretch: 0.032, decay: 0.86, strength: 0.34, bloom: 0.45 };
+    const BEAM = { scale: 4, steps: 16, stretch: 0.032, decay: 0.86, strength: 0.34, bloom: 0.45, fade: 0.2 };
     let layer = null;
     function lightLayer() {
       const w = canvas.width, h = canvas.height;
@@ -550,6 +550,18 @@
         ac.drawImage(L.small, cx * (1 - z), cy * (1 - z), rw * z, rh * z);
       }
       ac.globalAlpha = 1;
+      // the beams die out before the edges of the frame instead of being cut there
+      ac.globalCompositeOperation = "destination-in";
+      for (const [x1, y1] of [[rw, 0], [0, rh]]) {
+        const g = ac.createLinearGradient(0, 0, x1, y1), f = BEAM.fade;
+        g.addColorStop(0, "rgba(0,0,0,0)");
+        g.addColorStop(f, "rgba(0,0,0,1)");
+        g.addColorStop(1 - f, "rgba(0,0,0,1)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ac.fillStyle = g;
+        ac.fillRect(0, 0, rw, rh);
+      }
+      ac.globalCompositeOperation = "source-over";
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(L.acc, 0, 0, canvas.width, canvas.height);
     }
