@@ -196,7 +196,6 @@
       board.width = canvas.width; board.height = canvas.height;
       if (lamps) {
         makeLamps();
-        level = new Float32Array(onIdx.length); // every lamp starts cold and strikes up
         sparks.length = 0;
         // the wall: square panels of 5 × 5 lamps, just around the logo, every lamp visible even when off
         const M = 5, margin = 1;
@@ -227,6 +226,8 @@
         for (let j = wall.j0; j <= wall.j1; j++) for (let i = wall.i0; i <= wall.i1; i++) {
           b.drawImage(lampOff, (ox + i * pitch) * dpr - half, (oy + j * pitch) * dpr - half);
         }
+        // one level per lamp of the matrix; every lamp starts cold and strikes up
+        level = new Float32Array((wall.i1 - wall.i0 + 1) * (wall.j1 - wall.j0 + 1));
       } else if (ds.board !== "false") {
         const b = board.getContext("2d");
         b.scale(dpr, dpr);
@@ -454,15 +455,18 @@
         const k = Math.round(v * LV);
         if (k >= 1) ctx.drawImage(lampOn[Math.min(LV, k) - 1], x * dpr - half, y * dpr - half);
       };
-      for (let n = 0; n < onIdx.length; n++) {
-        const c = onIdx[n], i = c % cols, j = (c - i) / cols;
+      // every lamp of the matrix: the spot lights them all, like a real light passing
+      // over the wall; the logo's lamps also keep their own glow, and stay a little brighter
+      const beam = manual || !hoverable;
+      for (let j = wall.j0, n = 0; j <= wall.j1; j++) for (let i = wall.i0; i <= wall.i1; i++, n++) {
+        const c = j * cols + i, logo = ink[c] === 1;
         const x = ox + i * pitch, y = oy + j * pitch;
-        let a = 1;
-        if (!lit) {
-          if (manual || !hoverable) {
-            const d = Math.hypot(x - sx, y - sy) / R;
-            a = IDLE + (1 - IDLE) * Math.max(0, 1 - d * d);   // full power under the spot
-          } else a = IDLE;                                     // no mouse: the logo glows low
+        let a;
+        if (lit) a = logo ? 1 : 0;
+        else {
+          const d = Math.hypot(x - sx, y - sy) / R;
+          const under = beam ? Math.max(0, 1 - d * d) : 0;    // the light under the spot
+          a = logo ? IDLE + (1 - IDLE) * under : 0.78 * under;          // without the mouse, only the logo glows, low
         }
         const w = worn.size && worn.get(c);
         if (w) {
