@@ -714,8 +714,9 @@
   function Glow(canvas) {
     const ds = canvas.dataset, box = canvas.parentElement, ctx = canvas.getContext("2d");
     // mix: the beams go on at that fraction, so they stay see-through
-    const B = { scale: 4, steps: 13, stretch: 0.03, decay: 0.86, strength: 0.34, bloom: 0.25, fade: 0.12, reach: 110, mix: 0.55 };
-    let W, H, dpr, M, text, src, sc, acc, ac, rw, rh, cx, cy;
+    // many close copies: laid over each other, fewer copies further apart show as steps
+    const B = { scale: 4, steps: 30, stretch: 0.013, decay: 0.935, strength: 0.2, bloom: 0.25, fade: 0.12, reach: 110, mix: 0.55 };
+    let W, H, dpr, M, text, half, hc, src, sc, acc, ac, rw, rh, cx, cy;
     let hx = null, hy = null, lastX = 0, lastY = 0, amt = 0, raf = 0, last = 0;
 
     function build() {
@@ -744,6 +745,11 @@
       rw = Math.max(1, Math.round(canvas.width / B.scale)); rh = Math.max(1, Math.round(canvas.height / B.scale));
       const mk = () => { const c = document.createElement("canvas"); c.width = rw; c.height = rh; return c; };
       src = mk(); sc = src.getContext("2d"); acc = mk(); ac = acc.getContext("2d");
+      // the letters are shrunk in two halves: softer, and no stroke lost between samples
+      half = document.createElement("canvas");
+      half.width = Math.max(1, Math.round(canvas.width / 2)); half.height = Math.max(1, Math.round(canvas.height / 2));
+      hc = half.getContext("2d");
+      hc.drawImage(text, 0, 0, half.width, half.height);
       // the beams leave from the middle of the words
       cx = (M + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2 + m.actualBoundingBoxLeft) * dpr / B.scale;
       cy = (H / 2) * dpr / B.scale;
@@ -758,7 +764,7 @@
       // the letters near the mouse feed the beams
       sc.globalCompositeOperation = "source-over";
       sc.clearRect(0, 0, rw, rh);
-      sc.drawImage(text, 0, 0, rw, rh);
+      sc.drawImage(half, 0, 0, rw, rh);
       sc.globalCompositeOperation = "destination-in";
       const f = dpr / B.scale, px = (hx ?? lastX) * f, py = (hy ?? lastY) * f, r = B.reach * f;
       const g = sc.createRadialGradient(px, py, 0, px, py, r);
