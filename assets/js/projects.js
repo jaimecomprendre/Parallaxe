@@ -157,6 +157,56 @@ window.PROJECTS = [
   ]
  },
  {
+  "slug": "2026-10-dismal-x-prima-materia-x-59bel",
+  "title": "Dismal x Prima Materia x 59Bel",
+  "year": 2026,
+  "month": "2026-10",
+  "facts": {},
+  "intent": "",
+  "media": [
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-ec3b64822a.mp4",
+    "poster": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-ec3b64822a.jpg",
+    "thumb": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-ec3b64822a-t.jpg",
+    "w": 1920,
+    "h": 1080
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-93580dd269.mp4",
+    "poster": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-93580dd269.jpg",
+    "thumb": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-93580dd269-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-b6183da796.mp4",
+    "poster": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-b6183da796.jpg",
+    "thumb": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-b6183da796-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-e7abe57152.mp4",
+    "poster": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-e7abe57152.jpg",
+    "thumb": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-e7abe57152-t.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "type": "video",
+    "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-94b341e7b0.mp4",
+    "poster": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-94b341e7b0.jpg",
+    "thumb": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-94b341e7b0-t.jpg",
+    "w": 1080,
+    "h": 1920
+   }
+  ]
+ },
+ {
   "slug": "2026-09-p2z-cite-fertile",
   "title": "P2Z Cité Fertile",
   "year": 2026,
@@ -324,6 +374,10 @@ window.HERO = [
  {
   "slug": "2026-11-distrikt-cabaret-sauvage",
   "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-607e7f1032.jpg"
+ },
+ {
+  "slug": "2026-10-dismal-x-prima-materia-x-59bel",
+  "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-ec3b64822a.jpg"
  },
  {
   "slug": "2026-09-p2z-cite-fertile",

@@ -4,7 +4,7 @@
   "version": "57440ec1357a953af41f6c7b9b23bd8c"
  },
  "materiel": {
-  "digest": "97b0c3c85ae72f92fba21e5b86c7963c86470d028ff41cf6b98ead395274eab8",
+  "digest": "36ad6f06c18a33c1e028c27d4c5d2ce251aa17800e367310f187dfa61637bc02",
   "images": {
    "drive:11Sv4W9WF8sfMuEYYTzs4MGtTobCGwsC5": {
     "path": "assets/data/materiel/b5e384625061543b.bin",
@@ -229,6 +229,52 @@
     }
    },
    "slug": "2026-07-cp26",
+   "text": {}
+  },
+  "1_hWe6SDYvlF1_AVpGOlIZce9TotQ07NP": {
+   "files": {
+    "1DOcZbGYzY7PK3o8mmuO9BEiIOYga2j0Y": {
+     "base": "vid-ec3b64822a",
+     "h": 1080,
+     "taken": null,
+     "type": "video",
+     "version": "956aceba21fa721c3d294d763cefb91a",
+     "w": 1920
+    },
+    "1J-JbdfYEoG1m-ON9jA_s4ogMY-oAyXyd": {
+     "base": "vid-94b341e7b0",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "1f09879b7dbb39d6325464795c41bfb6",
+     "w": 1080
+    },
+    "1S3_7sGzd7xmi2U5cVUw-M4m33bSCb_Md": {
+     "base": "vid-b6183da796",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "6bbabd3006decc0c3122b6549b4d38a6",
+     "w": 1080
+    },
+    "1byxoHr6bXiJ1_KioxbNXW4JGJ3ES4nYa": {
+     "base": "vid-e7abe57152",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "1c80e1f005eeec72cfab5ad33b485d27",
+     "w": 1080
+    },
+    "1d-gMgSldntOc9RL_CbnD6zxBh4G6xtjr": {
+     "base": "vid-93580dd269",
+     "h": 1920,
+     "taken": null,
+     "type": "video",
+     "version": "53903a0839343330418423857ca69be7",
+     "w": 1080
+    }
+   },
+   "slug": "2026-10-dismal-x-prima-materia-x-59bel",
    "text": {}
   },
   "1hIyOGK5VqDo_oEmqJyGAqqZDcUGD0RxT": {
