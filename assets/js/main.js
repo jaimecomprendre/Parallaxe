@@ -674,13 +674,14 @@
   /* Halupix-like beams: the light of a source image (small, a quarter of the
      resolution) is stretched outward from (cx, cy) in successive fainter copies
      (a zoom blur), plus a soft bloom, into the accumulation context ac. The
-     beams die out before the edges of the frame instead of being cut there. */
+     copies are laid over each other, not added up: where they pile up they get
+     no brighter than white. The beams die out before the edges of the frame
+     instead of being cut there. */
   function zoomBeams(ac, src, rw, rh, cx, cy, B) {
     ac.imageSmoothingEnabled = true;
     ac.globalCompositeOperation = "source-over";
     ac.globalAlpha = 1;
     ac.clearRect(0, 0, rw, rh);
-    ac.globalCompositeOperation = "lighter";
     ac.globalAlpha = B.bloom;
     ac.drawImage(src, 0, 0);
     for (let k = 1; k <= B.steps; k++) {
@@ -712,7 +713,8 @@
   ------------------------------------------------------------------ */
   function Glow(canvas) {
     const ds = canvas.dataset, box = canvas.parentElement, ctx = canvas.getContext("2d");
-    const B = { scale: 4, steps: 13, stretch: 0.03, decay: 0.86, strength: 0.34, bloom: 0.25, fade: 0.12, reach: 110 };
+    // mix: the beams go on at that fraction, so they stay see-through
+    const B = { scale: 4, steps: 13, stretch: 0.03, decay: 0.86, strength: 0.34, bloom: 0.25, fade: 0.12, reach: 110, mix: 0.55 };
     let W, H, dpr, M, text, src, sc, acc, ac, rw, rh, cx, cy;
     let hx = null, hy = null, lastX = 0, lastY = 0, amt = 0, raf = 0, last = 0;
 
@@ -768,8 +770,10 @@
       sc.globalCompositeOperation = "source-over";
       zoomBeams(ac, src, rw, rh, cx, cy, B);
       ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = B.mix;
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(acc, 0, 0, canvas.width, canvas.height);
+      ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
     }
 

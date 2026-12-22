@@ -93,10 +93,11 @@
       const title = (name >= 0 && r[name]) || r.find((v, i) => v && i !== cat && i !== qty) || "—";
       const extra = rest.filter((i) => r[i] && !(name < 0 && r[i] === title));
       const open = cats[k] ? ` data-k="${k}" tabindex="0" role="button" aria-haspopup="dialog"` : "";
+      const pic = imgs[k] || cats[k];   // no picture in action: the catalogue one goes on the card
       return `<article class="inv-card${cats[k] ? " has-cat" : ""}"${open} data-q="${esc(fold(r.join(" ")))}">
-        <div class="inv-img">${!imgs[k] ? "" : isVideo(imgs[k])
-          ? `<video muted loop playsinline data-src="${esc(imgs[k])}"></video>`
-          : `<img alt="" data-src="${esc(imgs[k])}">`}</div>
+        <div class="inv-img">${!pic ? "" : isVideo(pic)
+          ? `<video muted loop playsinline data-src="${esc(pic)}"></video>`
+          : `<img alt="" data-src="${esc(pic)}">`}</div>
         <div class="inv-txt">
           ${brand >= 0 && r[brand] ? `<span class="mono inv-brand">${esc(r[brand])}</span>` : ""}
           <h3>${esc(title)}</h3>
