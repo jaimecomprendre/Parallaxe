@@ -34,8 +34,8 @@ window.PROJECTS = [
   ]
  },
  {
-  "slug": "2026-12-culotte",
-  "title": "Culotte",
+  "slug": "2026-12-la-culottee",
+  "title": "La Culottée",
   "year": 2026,
   "month": "2026-12",
   "facts": {},
@@ -43,35 +43,35 @@ window.PROJECTS = [
   "media": [
    {
     "type": "image",
-    "src": "assets/prestations/2026-12-culotte/img-edae135113.jpg",
-    "thumb": "assets/prestations/2026-12-culotte/img-edae135113-t.jpg",
+    "src": "assets/prestations/2026-12-la-culottee/img-edae135113.jpg",
+    "thumb": "assets/prestations/2026-12-la-culottee/img-edae135113-t.jpg",
     "w": 2000,
     "h": 1333,
     "credit": "Luc Bertrand"
    },
    {
     "type": "video",
-    "src": "assets/prestations/2026-12-culotte/vid-3bef687b2b.mp4",
-    "poster": "assets/prestations/2026-12-culotte/vid-3bef687b2b.jpg",
-    "thumb": "assets/prestations/2026-12-culotte/vid-3bef687b2b-t.jpg",
+    "src": "assets/prestations/2026-12-la-culottee/vid-3bef687b2b.mp4",
+    "poster": "assets/prestations/2026-12-la-culottee/vid-3bef687b2b.jpg",
+    "thumb": "assets/prestations/2026-12-la-culottee/vid-3bef687b2b-t.jpg",
     "w": 1920,
     "h": 1080
    },
    {
     "type": "image",
-    "src": "assets/prestations/2026-12-culotte/img-a661c48a6b.jpg",
-    "thumb": "assets/prestations/2026-12-culotte/img-a661c48a6b-t.jpg",
-    "w": 1333,
-    "h": 2000,
-    "credit": "Luc Bertrand - 9"
+    "src": "assets/prestations/2026-12-la-culottee/img-1b590382e6.jpg",
+    "thumb": "assets/prestations/2026-12-la-culottee/img-1b590382e6-t.jpg",
+    "w": 2000,
+    "h": 1333,
+    "credit": "Luc Bertrand"
    },
    {
     "type": "image",
-    "src": "assets/prestations/2026-12-culotte/img-1b590382e6.jpg",
-    "thumb": "assets/prestations/2026-12-culotte/img-1b590382e6-t.jpg",
-    "w": 2000,
-    "h": 1333,
-    "credit": "Luc Bertrand - 14"
+    "src": "assets/prestations/2026-12-la-culottee/img-a661c48a6b.jpg",
+    "thumb": "assets/prestations/2026-12-la-culottee/img-a661c48a6b-t.jpg",
+    "w": 1333,
+    "h": 2000,
+    "credit": "Luc Bertrand"
    }
   ]
  },
@@ -142,15 +142,15 @@ window.PROJECTS = [
    },
    {
     "type": "image",
-    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-736943a916.jpg",
-    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-736943a916-t.jpg",
+    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97.jpg",
+    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97-t.jpg",
     "w": 1500,
     "h": 2000
    },
    {
     "type": "image",
-    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97.jpg",
-    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97-t.jpg",
+    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-736943a916.jpg",
+    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-736943a916-t.jpg",
     "w": 1500,
     "h": 2000
    }
@@ -232,19 +232,19 @@ window.PROJECTS = [
   "intent": "",
   "media": [
    {
+    "type": "image",
+    "src": "assets/prestations/2026-07-cp26/img-35bbeb8504.jpg",
+    "thumb": "assets/prestations/2026-07-cp26/img-35bbeb8504-t.jpg",
+    "w": 1500,
+    "h": 2000
+   },
+   {
     "type": "video",
     "src": "assets/prestations/2026-07-cp26/vid-3cc5bbab42.mp4",
     "poster": "assets/prestations/2026-07-cp26/vid-3cc5bbab42.jpg",
     "thumb": "assets/prestations/2026-07-cp26/vid-3cc5bbab42-t.jpg",
     "w": 1920,
     "h": 1080
-   },
-   {
-    "type": "image",
-    "src": "assets/prestations/2026-07-cp26/img-35bbeb8504.jpg",
-    "thumb": "assets/prestations/2026-07-cp26/img-35bbeb8504-t.jpg",
-    "w": 1500,
-    "h": 2000
    }
   ]
  },
@@ -314,8 +314,8 @@ window.HERO = [
   "src": "assets/prestations/2026-12-hors-sol-trabendo/img-13d2d128bd.jpg"
  },
  {
-  "slug": "2026-12-culotte",
-  "src": "assets/prestations/2026-12-culotte/img-edae135113.jpg"
+  "slug": "2026-12-la-culottee",
+  "src": "assets/prestations/2026-12-la-culottee/img-edae135113.jpg"
  },
  {
   "slug": "2026-11-useless-seconds",
@@ -335,7 +335,7 @@ window.HERO = [
  },
  {
   "slug": "2026-07-cp26",
-  "src": "assets/prestations/2026-07-cp26/vid-3cc5bbab42.jpg"
+  "src": "assets/prestations/2026-07-cp26/img-35bbeb8504.jpg"
  },
  {
   "slug": "2025-07-cp25",
