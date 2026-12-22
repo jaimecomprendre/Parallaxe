@@ -196,6 +196,7 @@
       board.width = canvas.width; board.height = canvas.height;
       if (lamps) {
         makeLamps();
+        makeRay();
         sparks.length = 0;
         // the wall: square panels of 5 × 5 lamps, just around the logo, every lamp visible even when off
         const M = 5, margin = 1;
@@ -446,25 +447,28 @@
         const k = Math.round(v * LV);
         if (k >= 1) L.lit.drawImage(lampOn[Math.min(LV, k) - 1], x * dpr - half, y * dpr - half);
       };
-      // the source of the beams: each lit cell as a full square, edge to edge, so the
-      // light is one even surface (beams drawn from the dots themselves gave moiré:
-      // denser here, thinner there). Only the lamps the mouse has passed over feed it.
-      const S = L.sc, f = dpr / BEAM.scale, cs = pitch * f;
-      S.globalCompositeOperation = "source-over";
-      S.globalAlpha = 1;
-      S.clearRect(0, 0, L.rw, L.rh);
-      S.globalCompositeOperation = "lighter";
-      S.fillStyle = "#fff";
+      // the beams: one ray out of each lamp the mouse has passed over, pointing away
+      // from the middle of the wall (the vanishing point), all the same length
+      const Rc = L.rc;
+      Rc.setTransform(1, 0, 0, 1, 0, 0);
+      Rc.globalAlpha = 1;
+      Rc.clearRect(0, 0, canvas.width, canvas.height);
+      const vx = ox + (wall.i0 + wall.i1) / 2 * pitch, vy = oy + (wall.j0 + wall.j1) / 2 * pitch;
+      const rayH = raySprite ? raySprite.height / 2 : 0;
       let anyBeam = false;
       const reach = (x, y) => {
         if (hx === null) return 0;
-        const d = Math.hypot(x - hx, y - hy) / BEAM.reach;
+        const d = Math.hypot(x - hx, y - hy) / RAY.reach;
         return d >= 1 ? 0 : (1 - d * d) * (1 - d * d);
       };
       const feed = (x, y, v) => {
-        if (v < 0.01) return;
-        S.globalAlpha = Math.min(1, v);
-        S.fillRect((x - pitch / 2) * f, (y - pitch / 2) * f, cs, cs);
+        if (v < 0.01 || !raySprite) return;
+        let dx = x - vx, dy = y - vy;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.5) { dx = 0; dy = -1; } else { dx /= d; dy /= d; }
+        Rc.setTransform(dx, dy, -dy, dx, x * dpr, y * dpr);
+        Rc.globalAlpha = Math.min(1, v) * RAY.alpha;
+        Rc.drawImage(raySprite, 0, -rayH);
         anyBeam = true;
       };
       const bUp = 1 - Math.exp(-dt / 120), bDown = 1 - Math.exp(-dt / 900);
@@ -521,37 +525,51 @@
       ctx.drawImage(board, 0, 0);
       ctx.globalCompositeOperation = "lighter";
       ctx.drawImage(L.litCanvas, 0, 0);
-      if (anyBeam) beams(L);
+      // the rays pile up on their own layer (where they cross they get no brighter
+      // than white), then the layer goes on at a fraction: the beams stay see-through
+      if (anyBeam) {
+        ctx.globalAlpha = RAY.mix;
+        ctx.drawImage(L.rays, 0, 0);
+        ctx.globalAlpha = 1;
+      }
       ctx.globalCompositeOperation = "source-over";
     }
 
-    /* Beams in the haze, as with halogen lamps in a smoky room (Halupix-like), only
-       where the mouse passes: the lit cells near it, as a solid quarter-resolution
-       image, are stretched outward from the middle of the logo in successive fainter
-       copies (a zoom blur). From the front, it reads as shafts of light coming out of
-       the lamps towards the viewer, plus a soft bloom around them. */
-    const BEAM = { scale: 4, steps: 13, stretch: 0.017, decay: 0.86, strength: 0.3, bloom: 0.18, fade: 0.2, reach: 120 };
-    let layer = null;
+    /* Beams in the haze, as with the Halupix: where the mouse passes, every lamp
+       throws its own ray, a soft shaft that widens and fades as it leaves the lamp,
+       pointing away from the middle of the wall: from the front, rays coming
+       towards the viewer. Lengths and widths in cells (pitch). */
+    const RAY = { len: 6, w0: 0.28, w1: 0.6, alpha: 0.5, mix: 0.55, reach: 120 };
+    let layer = null, raySprite = null;
+    function makeRay() {
+      const R = pitch * dpr;
+      const len = Math.max(4, Math.round(RAY.len * R)), h = Math.max(3, Math.ceil(RAY.w1 * R * 2 + 2));
+      const k = document.createElement("canvas");
+      k.width = len; k.height = h;
+      const g = k.getContext("2d"), img = g.createImageData(len, h), D = img.data;
+      for (let x = 0; x < len; x++) {
+        const t = x / len;
+        // bright at the lamp, fading along the shaft; a short ramp so it starts under the lamp
+        const along = Math.pow(1 - t, 1.7) * Math.min(1, 0.35 + t / 0.08);
+        const hw = (RAY.w0 + (RAY.w1 - RAY.w0) * t) * R;   // half-width, widening
+        for (let y = 0; y < h; y++) {
+          const u = (y + 0.5 - h / 2) / hw;
+          const a = along * Math.exp(-2.2 * u * u);
+          const o = (y * len + x) * 4;
+          D[o] = D[o + 1] = D[o + 2] = 255; D[o + 3] = Math.round(255 * a);
+        }
+      }
+      g.putImageData(img, 0, 0);
+      raySprite = k;
+    }
     function lightLayer() {
       const w = canvas.width, h = canvas.height;
       if (!layer || layer.w !== w || layer.h !== h) {
-        const mk = (cw, ch) => { const c = document.createElement("canvas"); c.width = cw; c.height = ch; return c; };
-        const litCanvas = mk(w, h);
-        const rw = Math.max(1, Math.round(w / BEAM.scale)), rh = Math.max(1, Math.round(h / BEAM.scale));
-        const src = mk(rw, rh), acc = mk(rw, rh);
-        layer = { w, h, rw, rh, litCanvas, lit: litCanvas.getContext("2d"),
-          src, sc: src.getContext("2d"), acc, ac: acc.getContext("2d") };
+        const mk = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+        const litCanvas = mk(), rays = mk();
+        layer = { w, h, litCanvas, lit: litCanvas.getContext("2d"), rays, rc: rays.getContext("2d") };
       }
       return layer;
-    }
-    function beams(L) {
-      const { rw, rh, ac } = L;
-      // the vanishing point: the middle of the lamp wall
-      const cx = (ox + (wall.i0 + wall.i1) / 2 * pitch) * dpr / BEAM.scale;
-      const cy = (oy + (wall.j0 + wall.j1) / 2 * pitch) * dpr / BEAM.scale;
-      zoomBeams(ac, L.src, rw, rh, cx, cy, BEAM);
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(L.acc, 0, 0, canvas.width, canvas.height);
     }
 
     function draw(now) {
