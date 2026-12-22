@@ -254,7 +254,7 @@ img, video { display: block; max-width: 100%; }
 .contact-list a, .contact-list .v { font-size: 16px; letter-spacing: -0.005em; }
 .contact-list a:hover { color: var(--cream); }
 /* contact form */
-.contact-form { display: grid; gap: 14px; margin-bottom: 40px; max-width: 62ch; }
+.contact-form { display: grid; gap: 14px; margin-top: 40px; max-width: 62ch; }
 .contact-form label { display: grid; gap: 6px; }
 .contact-form label .mono { font-size: 12px; }
 .cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
