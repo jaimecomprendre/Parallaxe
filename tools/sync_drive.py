@@ -571,7 +571,9 @@ def read_inventory(raw):
 
 OUT_INV_IMG = "assets/data/materiel"   # images de l'inventaire, chiffrées elles aussi
 INV_IMG = 800                           # plus grand côté des images de l'inventaire
-IMAGE_COL = re.compile(r"^(image|photo|visuel|illustration)", re.I)
+INV_IMG_LARGE = 1600                    # … et des images « catalogue », vues en grand au clic
+IMAGE_COL = re.compile(r"^(image|photo|visuel|illustration|catalog)", re.I)
+CATALOG_COL = re.compile(r"catalog", re.I)   # la colonne d'image « catalogue », ouverte au clic sur la fiche
 DRIVE_ID = re.compile(r"(?:/d/|[?&]id=)([\w-]{20,})")
 
 
@@ -604,9 +606,9 @@ def image_source(value, drive, base_dir):
     raise ValueError("ni un lien Drive, ni une adresse d'image")
 
 
-def small_jpeg(data):
+def small_jpeg(data, size=INV_IMG):
     im = flatten(ImageOps.exif_transpose(Image.open(io.BytesIO(data))))
-    im.thumbnail((INV_IMG, INV_IMG), Image.LANCZOS)
+    im.thumbnail((size, size), Image.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=80, optimize=True, progressive=True)
     return buf.getvalue()
@@ -615,7 +617,7 @@ def small_jpeg(data):
 INV_VIDEO_SECONDS = 20   # les vidéos de l'inventaire sont coupées à 20 s : elles tournent en boucle sur la fiche
 
 
-def small_video(data):
+def small_video(data, size=INV_IMG):
     """Petite vidéo MP4 sans le son pour une fiche de l'inventaire."""
     import subprocess
     import tempfile
@@ -623,7 +625,7 @@ def small_video(data):
         src, out = os.path.join(d, "in.video"), os.path.join(d, "out.mp4")
         with open(src, "wb") as fh:
             fh.write(data)
-        fit = "scale='min(%d,iw)':'min(%d,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2" % (INV_IMG, INV_IMG)
+        fit = "scale='min(%d,iw)':'min(%d,ih)':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2" % (size, size)
         subprocess.run([ffmpeg(), "-y", "-v", "error", "-i", src, "-t", str(INV_VIDEO_SECONDS), "-an", "-vf", fit,
                         "-c:v", "libx264", "-preset", "medium", "-crf", "30", "-pix_fmt", "yuv420p",
                         "-movflags", "+faststart", out], check=True, capture_output=True)
@@ -635,23 +637,33 @@ def sync_materiel(raw_csv, password, state, drive=None, base_dir=None):
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
     inv = read_inventory(raw_csv)
-    col = next((i for i, c in enumerate(inv["columns"]) if IMAGE_COL.match(fold(c))), None)
-    sources = []
-    if col is not None:
+    # deux colonnes d'images au plus : « en action » (sur la fiche) et « catalogue » (au
+    # clic). La catalogue est celle dont le nom contient « catalogue » ; sinon, la seconde.
+    img_cols = [i for i, c in enumerate(inv["columns"]) if IMAGE_COL.match(fold(c)) or CATALOG_COL.search(fold(c))]
+    cat_col = next((i for i in img_cols if CATALOG_COL.search(fold(inv["columns"][i]))), None)
+    act_col = next((i for i in img_cols if i != cat_col), None)
+    if cat_col is None and len(img_cols) > 1:
+        cat_col = next(i for i in img_cols if i != act_col)
+    roles = [(k, c) for k, c in (("images", act_col), ("catalog", cat_col)) if c is not None]
+    sources = {}
+    for k, c in roles:
+        sources[k] = []
         for r in inv["rows"]:
-            v = r[col]
+            v = r[c]
             if not v:
-                sources.append(None)
+                sources[k].append(None)
                 continue
             try:
-                sources.append(image_source(v, drive, base_dir))
+                sources[k].append(image_source(v, drive, base_dir))
             except Exception as e:
                 log("  ! Inventaire, image « %s » : ignorée (%s)" % (v[:80], e))
-                sources.append(None)
-        inv["columns"] = [c for i, c in enumerate(inv["columns"]) if i != col]
-        inv["rows"] = [[c for i, c in enumerate(r) if i != col] for r in inv["rows"]]
+                sources[k].append(None)
+    drop = {c for _, c in roles}
+    inv["columns"] = [c for i, c in enumerate(inv["columns"]) if i not in drop]
+    inv["rows"] = [[c for i, c in enumerate(r) if i not in drop] for r in inv["rows"]]
 
-    plain = json.dumps([inv, [s and s[:2] for s in sources]], ensure_ascii=False, separators=(",", ":")).encode()
+    plain = json.dumps([inv, {k: [s and s[:2] for s in v] for k, v in sources.items()}],
+                       ensure_ascii=False, separators=(",", ":")).encode()
     # empreinte liée au mot de passe : on ne rechiffre que si l'inventaire, ses images ou le mot de passe changent
     digest = hmac.new(password.encode(), plain, hashlib.sha256).hexdigest()
     out = os.path.join(SITE, OUT_ENC)
@@ -673,16 +685,20 @@ def sync_materiel(raw_csv, password, state, drive=None, base_dir=None):
     aes = AESGCM(key)
 
     os.makedirs(img_dir, exist_ok=True)
-    images, new_cache = [], {}
-    for s in sources:
+    out_imgs, new_cache = {k: [] for k in sources}, {}
+    for k, s in ((k, s) for k, v in sources.items() for s in v):
+        images = out_imgs[k]
         if not s:
             images.append("")
             continue
         src_key, version, read, video = s
+        size = INV_IMG if k == "images" else INV_IMG_LARGE
+        if size != INV_IMG:
+            src_key += "@%d" % size    # the same file in both columns: two sizes, two entries
         c = cache.get(src_key)
         if not (c and c["version"] == version and os.path.exists(os.path.join(SITE, c["path"]))):
             try:
-                payload = small_video(read()) if video else small_jpeg(read())
+                payload = small_video(read(), size) if video else small_jpeg(read(), size)
             except Exception as e:
                 err = getattr(e, "stderr", None)
                 log("  ! Inventaire, %s %s : illisible (%s)" % ("vidéo" if video else "image", src_key[:90],
@@ -702,8 +718,7 @@ def sync_materiel(raw_csv, password, state, drive=None, base_dir=None):
         if name not in keep:
             os.remove(os.path.join(img_dir, name))
 
-    if col is not None:
-        inv["images"] = images
+    inv.update(out_imgs)
     inv["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     iv = os.urandom(12)
     data = aes.encrypt(iv, json.dumps(inv, ensure_ascii=False).encode(), None)
@@ -711,7 +726,7 @@ def sync_materiel(raw_csv, password, state, drive=None, base_dir=None):
     write_if_changed(out, json.dumps({"v": 1, "kdf": "PBKDF2-SHA256", "iter": PBKDF2_ITER,
                                       "salt": b(salt), "iv": b(iv), "data": b(data)}) + "\n")
     state["materiel"] = {"digest": digest, "salt": b(salt), "keyid": keyid, "images": new_cache}
-    log("Parc matériel : chiffré et publié (%d lignes, %d images)." % (len(inv["rows"]), sum(1 for i in images if i)))
+    log("Parc matériel : chiffré et publié (%d lignes, %d images)." % (len(inv["rows"]), sum(1 for v in out_imgs.values() for i in v if i)))
 
 
 # ---------------------------------------------------------------- logo

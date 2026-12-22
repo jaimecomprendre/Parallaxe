@@ -23,12 +23,29 @@
   <div class="text-page">
     <div>
       <h1 class="sr-only">Contact</h1>
-      <div class="led-title"><canvas class="led" data-pitch="3" data-lines="Contact" data-pad="0" data-board="false" aria-hidden="true"></canvas></div>
+      <div class="led-title"><canvas class="glow" data-lines="Contact" aria-hidden="true"></canvas></div>
     </div>
     <div>
       <p class="lead" data-fr="Pour les collaborations, festivals ou expositions.">For collaborations, festivals or exhibitions.</p>
+      <!-- data-endpoint: the Google script that sends the mail (tools/contact-form.gs),
+           filled in at publication from the CONTACT_FORM_URL variable -->
+      <form class="contact-form" data-endpoint="" data-mail="contact.parallaxe.fr@gmail.com">
+        <div class="cf-row">
+          <label><span class="mono" data-fr="Nom">Name</span><input name="name" autocomplete="name" maxlength="200"></label>
+          <label><span class="mono" data-fr="E-mail">Email</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+        </div>
+        <label><span class="mono" data-fr="Objet">Subject</span><input name="subject" maxlength="200"></label>
+        <label><span class="mono">Message</span><textarea name="message" rows="7" maxlength="20000" required></textarea></label>
+        <label class="cf-file"><span class="mono" data-fr="Pièces jointes (20 Mo au total)">Attachments (20 MB in total)</span><input name="files" type="file" multiple></label>
+        <p class="cf-files mono" aria-live="polite"></p>
+        <!-- left empty by people, filled in by robots -->
+        <label class="cf-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <div class="cf-send">
+          <button type="submit" class="mono" data-fr="Envoyer">Send</button>
+          <p class="cf-msg mono" role="status"></p>
+        </div>
+      </form>
       <ul class="contact-list">
-        <li><span class="mono" data-fr="E-mail">Email</span><a href="mailto:contact.parallaxe.fr@gmail.com">contact.parallaxe.fr@gmail.com</a></li>
         <li><span class="mono">Instagram</span><a href="https://www.instagram.com/parall.a.xe/">@parall.a.xe</a></li>
         <li><span class="mono" data-fr="Basé à">Based in</span><span class="v">Paris, France</span></li>
       </ul>
@@ -42,5 +59,6 @@
 <script src="assets/js/projects.js"></script>
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/main.js"></script>
+<script src="assets/js/contact.js"></script>
 </body>
 </html>

@@ -5,9 +5,11 @@
    qui les déchiffre (AES-256-GCM), ici, dans le navigateur : sans le mot de
    passe, les fichiers publiés sont illisibles.
 
-   Chaque ligne du Sheet devient une fiche : image, marque, modèle (ou nom),
-   quantité, commentaire, puis les autres colonnes. Une colonne « Catégorie » (ou « Type ») range les fiches
-   par catégorie. */
+   Chaque ligne du Sheet devient une fiche : image (le matériel en action),
+   marque, modèle (ou nom), quantité, commentaire, puis les autres colonnes.
+   Une colonne « Catégorie » (ou « Type ») range les fiches par catégorie.
+   Quand la ligne a aussi une image « catalogue », un clic sur la fiche
+   l'ouvre en grand. */
 (function () {
   const root = document.querySelector("[data-materiel]");
   if (!root) return;
@@ -17,11 +19,13 @@
     failed: "Impossible d'ouvrir l'inventaire.", insecure: "Cette page doit être ouverte en https.",
     search: "Rechercher", items: (n) => n + " objet" + (n > 1 ? "s" : ""), locked: "Page verrouillée après 2 heures d'inactivité.",
     updated: "Mis à jour le", other: "Autre", empty: "Aucun résultat.",
+    catalog: "Catalogue", close: "Fermer",
   } : {
     opening: "Opening…", wrong: "Wrong password.", none: "No inventory published yet.",
     failed: "The inventory could not be opened.", insecure: "This page must be opened over https.",
     search: "Search", items: (n) => n + " item" + (n > 1 ? "s" : ""), locked: "Locked after 2 hours without activity.",
     updated: "Updated", other: "Other", empty: "No results.",
+    catalog: "Catalogue", close: "Close",
   };
   const form = root.querySelector(".inv-lock");
   const input = form.querySelector("input");
@@ -69,7 +73,7 @@
     : esc(v);
 
   function render(inv, key) {
-    const cols = inv.columns || [], rows = inv.rows || [], imgs = inv.images || [];
+    const cols = inv.columns || [], rows = inv.rows || [], imgs = inv.images || [], cats = inv.catalog || [];
     const find = (re) => cols.findIndex((c) => re.test(fold(c)));
     const cat = find(/^(categor|type$)/);
     const name = find(/^(nom|name|designation|objet|article|modele|model)/);
@@ -88,7 +92,8 @@
       const r = rows[k];
       const title = (name >= 0 && r[name]) || r.find((v, i) => v && i !== cat && i !== qty) || "—";
       const extra = rest.filter((i) => r[i] && !(name < 0 && r[i] === title));
-      return `<article class="inv-card" data-q="${esc(fold(r.join(" ")))}">
+      const open = cats[k] ? ` data-k="${k}" tabindex="0" role="button" aria-haspopup="dialog"` : "";
+      return `<article class="inv-card${cats[k] ? " has-cat" : ""}"${open} data-q="${esc(fold(r.join(" ")))}">
         <div class="inv-img">${!imgs[k] ? "" : isVideo(imgs[k])
           ? `<video muted loop playsinline data-src="${esc(imgs[k])}"></video>`
           : `<img alt="" data-src="${esc(imgs[k])}">`}</div>
@@ -99,6 +104,7 @@
           ${note >= 0 && r[note] ? `<p class="mono inv-note">${value(r[note])}</p>` : ""}
         </div>
         ${qty >= 0 && r[qty] ? `<span class="mono inv-qty">× ${esc(r[qty])}</span>` : ""}
+        ${cats[k] ? `<span class="mono inv-more">${L.catalog} ↗</span>` : ""}
       </article>`;
     };
 
@@ -114,7 +120,12 @@
           ${cat >= 0 ? `<h2>${esc(g)} <span class="mono">${ks.length}</span></h2>` : ""}
           <div class="inv-grid">${ks.map(card).join("")}</div>
         </section>`).join("")}
-      <p class="mono inv-none" hidden>${L.empty}</p>`;
+      <p class="mono inv-none" hidden>${L.empty}</p>
+      <dialog class="inv-view" aria-label="${L.catalog}">
+        <button type="button" class="mono inv-close" aria-label="${L.close}">${L.close} ✕</button>
+        <div class="inv-view-media"></div>
+        <div class="inv-txt inv-view-txt"></div>
+      </dialog>`;
 
     // images and videos: decrypted when their card comes near the screen;
     // videos play in a loop, without sound, only while they are on screen
@@ -137,6 +148,40 @@
       }));
       pics.forEach((el) => { io.observe(el); if (el.tagName === "VIDEO") vio.observe(el); });
     } else pics.forEach((el) => { el.dataset.visible = "1"; load(el); });
+
+    // the catalogue picture of a card, opened large on click (or Enter), like a prestation
+    const view = out.querySelector(".inv-view");
+    const media = view.querySelector(".inv-view-media");
+    const show = (card) => {
+      const path = cats[+card.dataset.k];
+      view.querySelector(".inv-view-txt").innerHTML = card.querySelector(".inv-txt").innerHTML
+        + (card.querySelector(".inv-qty") ? card.querySelector(".inv-qty").outerHTML : "");
+      media.innerHTML = "";
+      media.classList.remove("on");
+      if (typeof view.showModal === "function") view.showModal(); else view.setAttribute("open", "");
+      picture(path, key).then((u) => {
+        if (!view.open) return;
+        const el = document.createElement(isVideo(path) ? "video" : "img");
+        if (el.tagName === "VIDEO") { el.muted = true; el.loop = true; el.playsInline = true; el.autoplay = true; }
+        else el.alt = "";
+        el.src = u;
+        media.appendChild(el);
+        media.classList.add("on");
+        if (el.tagName === "VIDEO") el.play().catch(() => {});
+      }).catch(() => {});
+    };
+    const hide = () => { if (view.open) view.close(); };
+    view.addEventListener("close", () => { media.innerHTML = ""; });
+    view.querySelector(".inv-close").addEventListener("click", hide);
+    view.addEventListener("click", (e) => { if (e.target === view) hide(); });   // a click outside the picture
+    out.addEventListener("click", (e) => {
+      const card = e.target.closest(".inv-card.has-cat");
+      if (card && !e.target.closest("a")) show(card);
+    });
+    out.addEventListener("keydown", (e) => {
+      const card = e.target.closest && e.target.closest(".inv-card.has-cat");
+      if (card && e.target === card && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show(card); }
+    });
 
     const search = out.querySelector("input");
     const count = out.querySelector(".inv-count");

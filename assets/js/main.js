@@ -549,31 +549,7 @@
       // the vanishing point: the middle of the lamp wall
       const cx = (ox + (wall.i0 + wall.i1) / 2 * pitch) * dpr / BEAM.scale;
       const cy = (oy + (wall.j0 + wall.j1) / 2 * pitch) * dpr / BEAM.scale;
-      ac.imageSmoothingEnabled = true;
-      ac.globalCompositeOperation = "source-over";
-      ac.globalAlpha = 1;
-      ac.clearRect(0, 0, rw, rh);
-      ac.globalCompositeOperation = "lighter";
-      ac.globalAlpha = BEAM.bloom;
-      ac.drawImage(L.src, 0, 0);
-      for (let k = 1; k <= BEAM.steps; k++) {
-        const z = 1 + k * BEAM.stretch;
-        ac.globalAlpha = BEAM.strength * Math.pow(BEAM.decay, k);
-        ac.drawImage(L.src, cx * (1 - z), cy * (1 - z), rw * z, rh * z);
-      }
-      ac.globalAlpha = 1;
-      // the beams die out before the edges of the frame instead of being cut there
-      ac.globalCompositeOperation = "destination-in";
-      for (const [x1, y1] of [[rw, 0], [0, rh]]) {
-        const g = ac.createLinearGradient(0, 0, x1, y1), f = BEAM.fade;
-        g.addColorStop(0, "rgba(0,0,0,0)");
-        g.addColorStop(f, "rgba(0,0,0,1)");
-        g.addColorStop(1 - f, "rgba(0,0,0,1)");
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ac.fillStyle = g;
-        ac.fillRect(0, 0, rw, rh);
-      }
-      ac.globalCompositeOperation = "source-over";
+      zoomBeams(ac, L.src, rw, rh, cx, cy, BEAM);
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(L.acc, 0, 0, canvas.width, canvas.height);
     }
@@ -677,6 +653,134 @@
     build();
   }
 
+  /* Halupix-like beams: the light of a source image (small, a quarter of the
+     resolution) is stretched outward from (cx, cy) in successive fainter copies
+     (a zoom blur), plus a soft bloom, into the accumulation context ac. The
+     beams die out before the edges of the frame instead of being cut there. */
+  function zoomBeams(ac, src, rw, rh, cx, cy, B) {
+    ac.imageSmoothingEnabled = true;
+    ac.globalCompositeOperation = "source-over";
+    ac.globalAlpha = 1;
+    ac.clearRect(0, 0, rw, rh);
+    ac.globalCompositeOperation = "lighter";
+    ac.globalAlpha = B.bloom;
+    ac.drawImage(src, 0, 0);
+    for (let k = 1; k <= B.steps; k++) {
+      const z = 1 + k * B.stretch;
+      ac.globalAlpha = B.strength * Math.pow(B.decay, k);
+      ac.drawImage(src, cx * (1 - z), cy * (1 - z), rw * z, rh * z);
+    }
+    ac.globalAlpha = 1;
+    ac.globalCompositeOperation = "destination-in";
+    for (const [x1, y1] of [[rw, 0], [0, rh]]) {
+      const g = ac.createLinearGradient(0, 0, x1, y1), f = B.fade;
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(f, "rgba(0,0,0,1)");
+      g.addColorStop(1 - f, "rgba(0,0,0,1)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ac.fillStyle = g;
+      ac.fillRect(0, 0, rw, rh);
+    }
+    ac.globalCompositeOperation = "source-over";
+  }
+
+  /* ------------------------------------------------------------------
+     Page titles (About us, Equipment, Contact): the words in solid white.
+     Under the mouse, the letters throw Halupix-like beams, like the lamp
+     title of the home page. The canvas spills past the title box (CSS) so
+     the beams have room to fade out.
+
+     data-lines="About us"   data-lines-fr="Qui sommes-nous"
+  ------------------------------------------------------------------ */
+  function Glow(canvas) {
+    const ds = canvas.dataset, box = canvas.parentElement, ctx = canvas.getContext("2d");
+    const B = { scale: 4, steps: 13, stretch: 0.03, decay: 0.86, strength: 0.34, bloom: 0.25, fade: 0.12, reach: 110 };
+    let W, H, dpr, M, text, src, sc, acc, ac, rw, rh, cx, cy;
+    let hx = null, hy = null, lastX = 0, lastY = 0, amt = 0, raf = 0, last = 0;
+
+    function build() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const bw = box.clientWidth, bh = box.clientHeight;
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      M = (W - bw) / 2;    // how far the canvas spills past the title box, on each side
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      const word = (fr && ds.linesFr) || ds.lines;
+      // the largest size whose ink fits the title box
+      const o = document.createElement("canvas").getContext("2d");
+      let fs = 200, m;
+      const fit = () => { o.font = `500 ${fs}px Geist`; m = o.measureText(word); };
+      fit();
+      while (fs > 10 && (m.actualBoundingBoxLeft + m.actualBoundingBoxRight > bw
+        || m.actualBoundingBoxAscent + m.actualBoundingBoxDescent > bh)) { fs -= 1; fit(); }
+      const inkH = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+      const x = M + m.actualBoundingBoxLeft, y = (H - inkH) / 2 + m.actualBoundingBoxAscent;
+      // the words, sharp, once
+      text = document.createElement("canvas");
+      text.width = canvas.width; text.height = canvas.height;
+      const t = text.getContext("2d");
+      t.setTransform(dpr, 0, 0, dpr, 0, 0);
+      t.font = `500 ${fs}px Geist`; t.fillStyle = "#fff"; t.textBaseline = "alphabetic";
+      t.fillText(word, x, y);
+      rw = Math.max(1, Math.round(canvas.width / B.scale)); rh = Math.max(1, Math.round(canvas.height / B.scale));
+      const mk = () => { const c = document.createElement("canvas"); c.width = rw; c.height = rh; return c; };
+      src = mk(); sc = src.getContext("2d"); acc = mk(); ac = acc.getContext("2d");
+      // the beams leave from the middle of the words
+      cx = (M + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2 + m.actualBoundingBoxLeft) * dpr / B.scale;
+      cy = (H / 2) * dpr / B.scale;
+      paint();
+    }
+
+    function paint() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(text, 0, 0);
+      if (amt < 0.005) return;
+      // the letters near the mouse feed the beams
+      sc.globalCompositeOperation = "source-over";
+      sc.clearRect(0, 0, rw, rh);
+      sc.drawImage(text, 0, 0, rw, rh);
+      sc.globalCompositeOperation = "destination-in";
+      const f = dpr / B.scale, px = (hx ?? lastX) * f, py = (hy ?? lastY) * f, r = B.reach * f;
+      const g = sc.createRadialGradient(px, py, 0, px, py, r);
+      g.addColorStop(0, `rgba(0,0,0,${amt})`);
+      g.addColorStop(0.5, `rgba(0,0,0,${amt * 0.55})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      sc.fillStyle = g;
+      sc.fillRect(0, 0, rw, rh);
+      sc.globalCompositeOperation = "source-over";
+      zoomBeams(ac, src, rw, rh, cx, cy, B);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(acc, 0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    // the beams come up fast under the mouse and fade out slowly after it leaves
+    const frame = (now) => {
+      raf = 0;
+      const dt = last ? Math.min(100, now - last) : 16;
+      last = now;
+      const want = hx === null ? 0 : 1;
+      amt += (want - amt) * (1 - Math.exp(-dt / (want > amt ? 120 : 700)));
+      paint();
+      if (hx !== null || amt > 0.005) raf = requestAnimationFrame(frame);
+      else { amt = 0; last = 0; paint(); }
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    if (!reduce) {
+      box.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        const rc = canvas.getBoundingClientRect();
+        hx = lastX = e.clientX - rc.left; hy = lastY = e.clientY - rc.top;
+        wake();
+      });
+      box.addEventListener("pointerleave", () => { hx = hy = null; wake(); });
+    }
+    let rt;
+    new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(build, 80); }).observe(box);
+    build();
+  }
+
   // width of a vertical stroke of Geist 500 at a given size, measured on the ink of an "I"
   function stemWidth(fs) {
     const S = 4, s = Math.ceil(fs * 1.4 * S);
@@ -712,11 +816,11 @@
     }
   }
 
-  const leds = document.querySelectorAll("canvas.led");
-  if (leds.length) {
+  const leds = document.querySelectorAll("canvas.led"), glows = document.querySelectorAll("canvas.glow");
+  if (leds.length || glows.length) {
     (document.fonts ? document.fonts.load("500 100px Geist") : Promise.resolve())
       .catch(() => {})
-      .then(() => leds.forEach(LED));
+      .then(() => { leds.forEach(LED); glows.forEach(Glow); });
   }
 
   /* ------------------------------------------------------------------

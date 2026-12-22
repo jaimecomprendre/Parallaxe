@@ -54,11 +54,14 @@ La page `materiel.html` affiche le Google Sheet **Inventaire**, protégé par un
 mot de passe. Chaque ligne devient une fiche. La première ligne du Sheet donne
 les colonnes :
 
-| Catégorie | Marque | Modèle | Quantité | Image | Commentaire |
-|---|---|---|---|---|---|
-| Projecteurs | Coemar | PAR 64 | 24 | lien Drive de la photo | lampes CP62 |
+| Catégorie | Marque | Modèle | Quantité | Image | Image catalogue | Commentaire |
+|---|---|---|---|---|---|---|
+| Projecteurs | Coemar | PAR 64 | 24 | lien Drive (en action) | lien Drive (catalogue) | lampes CP62 |
 
-- **Image** : le lien d'une photo ou d'une vidéo dans Drive (clic droit → *Partager*
+- **Image** : le matériel en action, affiché sur la fiche. **Image catalogue** :
+  la photo catalogue, qui s'ouvre en grand au clic sur la fiche (les fiches sans
+  image catalogue ne s'ouvrent pas). La colonne catalogue est celle dont le nom
+  contient « catalogue » ; à défaut, la seconde colonne d'image. Pour les deux : le lien d'une photo ou d'une vidéo dans Drive (clic droit → *Partager*
   → *Copier le lien*), ou l'adresse d'une image sur internet. Une vidéo tourne en
   boucle sur la fiche, sans le son (ses 20 premières secondes). Le fichier doit être
   lisible par le compte de service : le plus simple est de le ranger dans un
@@ -70,6 +73,28 @@ les colonnes :
 L'inventaire et ses images sont chiffrés avant d'être publiés : sans le mot de
 passe, les fichiers en ligne sont illisibles. Choisir un mot de passe long
 (quatre ou cinq mots).
+
+## Formulaire de contact
+
+La page `contact.html` envoie ses messages (avec pièces jointes, 20 Mo au total)
+par un petit script Google, `tools/contact-form.gs`, qui les envoie par e-mail à
+contact.parallaxe.fr@gmail.com depuis ce même compte. À installer une fois,
+connecté au compte **contact.parallaxe.fr@gmail.com** :
+
+1. Ouvrir https://script.google.com → **Nouveau projet**, le nommer « Formulaire site ».
+2. Remplacer tout le code par celui de `tools/contact-form.gs`, enregistrer.
+3. Choisir la fonction **test** en haut, cliquer **Exécuter**, accepter les
+   autorisations (Google prévient que l'application n'est pas validée : *Paramètres
+   avancés → Accéder à Formulaire site*). Un e-mail de test arrive.
+4. **Déployer → Nouveau déploiement** → type **Application Web** ; *Exécuter en
+   tant que* : **Moi** ; *Qui a accès* : **Tout le monde**. Déployer, copier
+   l'**URL de l'application Web** (`https://script.google.com/macros/s/…/exec`).
+5. Sur GitHub, **Settings → Secrets and variables → Actions → Variables** :
+   ajouter `CONTACT_FORM_URL` avec cette URL, puis relancer le workflow.
+
+Pour modifier le script plus tard : **Déployer → Gérer les déploiements →
+modifier → Nouvelle version**, pour garder la même URL. Tant que la variable
+n'est pas là (et en aperçu local), le formulaire ouvre la messagerie du visiteur.
 
 ## Mise à jour
 
@@ -113,7 +138,8 @@ puis ouvrir http://localhost:8000.
 - `index.html` accueil et liste des prestations
 - `work.html?p=slug` page d'une prestation, avec le carrousel
 - `materiel.html` parc matériel (mot de passe)
-- `about.html`, `contact.html`
+- `about.html`
+- `contact.html` le formulaire de contact (`assets/js/contact.js`, envoyé par `tools/contact-form.gs`)
 - `assets/js/projects.js` la liste des prestations, **générée** par la synchronisation
 - `assets/prestations/` les photos, **générées** par la synchronisation
 - `assets/fonts` Geist et Geist Mono (SIL Open Font License)

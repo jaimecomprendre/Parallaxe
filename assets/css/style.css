@@ -31,6 +31,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  overflow-x: clip;   /* the beams of the page titles never widen the page */
   display: flex;
   flex-direction: column;
 }
@@ -67,10 +68,10 @@ img, video { display: block; max-width: 100%; }
 /* the logo from Drive (assets/brand/logo.png), with the name beside it */
 .site-header .brand { display: flex; align-items: center; gap: 10px; }
 .site-header .brand img { display: block; height: 40px; width: auto; }
-/* the name in the site's mono, like the menu. line-height 1: with Geist Mono's
-   metrics the middle of the capitals is then the middle of the box, level with
-   the middle of the logo */
-.site-header .brand span { display: block; font-family: var(--f-mono); font-size: 13px; font-weight: 500; letter-spacing: 0.02em; line-height: 1; }
+/* the name in the site's mono, like the menu. line-height 1 puts the middle of
+   the capitals at the middle of the logo; the word is mostly lowercase, so it
+   reads centred about 0.1em lower */
+.site-header .brand span { display: block; font-family: var(--f-mono); font-size: 13px; font-weight: 500; letter-spacing: 0.02em; line-height: 1; position: relative; top: 0.1em; }
 
 .site-nav { justify-self: end; display: flex; gap: clamp(16px, 3vw, 32px); align-items: center; }
 .site-nav a { font-family: var(--f-mono); font-size: 12px; color: var(--grey); transition: color .2s; }
@@ -236,7 +237,9 @@ img, video { display: block; max-width: 100%; }
 
 /* ---------- About / Contact ---------- */
 
-.led-title { height: clamp(40px, 4.4vw, 60px); max-width: 420px; }
+.led-title { height: clamp(40px, 4.4vw, 60px); max-width: 420px; position: relative; }
+/* the solid title spills 60px past its box on every side: room for the beams to fade out */
+.led-title .glow { position: absolute; left: -60px; top: -60px; width: calc(100% + 120px); height: calc(100% + 120px); pointer-events: none; }
 
 .text-page { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 24px 0 96px; }
 .text-page .lead { margin-bottom: 1.4em; }
@@ -250,6 +253,35 @@ img, video { display: block; max-width: 100%; }
 .contact-list .mono { font-size: 13px; }
 .contact-list a, .contact-list .v { font-size: 16px; letter-spacing: -0.005em; }
 .contact-list a:hover { color: var(--cream); }
+/* contact form */
+.contact-form { display: grid; gap: 14px; margin-bottom: 40px; max-width: 62ch; }
+.contact-form label { display: grid; gap: 6px; }
+.contact-form label .mono { font-size: 12px; }
+.cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.contact-form input, .contact-form textarea {
+  width: 100%; padding: 10px 12px; background: #050505; color: var(--white);
+  border: 1px solid var(--line); border-radius: 0; font: 14px/1.5 var(--f-mono);
+}
+.contact-form textarea { resize: vertical; min-height: 140px; }
+.contact-form input:focus, .contact-form textarea:focus { outline: none; border-color: var(--white); }
+.cf-file input { padding: 8px; font-size: 12px; color: var(--grey); cursor: pointer; }
+.cf-file input::file-selector-button {
+  margin-right: 12px; padding: 6px 10px; background: none; color: var(--white);
+  border: 1px solid var(--line); font: 12px var(--f-mono); cursor: pointer;
+}
+.cf-file input::file-selector-button:hover { border-color: var(--white); }
+.cf-files:empty { display: none; }
+.cf-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.cf-send { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.cf-send button {
+  padding: 10px 18px; background: var(--white); color: var(--black); border: 1px solid var(--white);
+  font-size: 12px; cursor: pointer; transition: background .2s, color .2s;
+}
+.cf-send button:hover { background: none; color: var(--white); }
+.cf-send button:disabled { opacity: .5; cursor: wait; }
+.cf-msg { min-height: 1.6em; flex: 1 1 200px; }
+.cf-msg.err { color: #ff8f80; }
+@media (max-width: 760px) { .cf-row { grid-template-columns: 1fr; } }
 
 /* ---------- Footer ---------- */
 
@@ -464,6 +496,33 @@ img, video { display: block; max-width: 100%; }
   color: var(--white);
 }
 .inv-none { padding: 32px 0; }
+/* a card with a catalogue picture opens it on click */
+.inv-card.has-cat { cursor: pointer; }
+.inv-card.has-cat:focus-visible { outline: 1px solid var(--white); outline-offset: 2px; }
+.inv-more { display: block; padding: 0 14px 14px; margin-top: auto; color: var(--grey); transition: color .2s; }
+.inv-card.has-cat:hover .inv-more { color: var(--white); }
+.inv-view {
+  margin: auto; padding: 0; border: 1px solid var(--line); background: #050505; color: var(--white);
+  width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
+  display: none; grid-template-columns: minmax(0, 1fr) 300px;
+}
+.inv-view[open] { display: grid; }
+.inv-view::backdrop { background: rgba(0, 0, 0, 0.82); }
+.inv-view-media { position: relative; background: #0d0d0d; min-height: 50vh; max-height: calc(100vh - 34px); display: grid; place-items: center; }
+.inv-view-media img, .inv-view-media video { display: block; max-width: 100%; max-height: calc(100vh - 34px); object-fit: contain; opacity: 0; transition: opacity .4s; }
+.inv-view-media.on img, .inv-view-media.on video { opacity: 1; }
+.inv-view-txt { position: relative; padding: 56px 20px 20px; border-left: 1px solid var(--line); overflow: auto; }
+.inv-view-txt h3 { font-size: 20px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.25; }
+.inv-view-txt .inv-qty { position: static; display: inline-block; margin-top: 12px; }
+.inv-close { position: absolute; top: 14px; right: 14px; z-index: 1; background: none; border: 0; color: var(--grey); cursor: pointer; font-size: 12px; }
+.inv-close:hover { color: var(--white); }
+@media (max-width: 760px) {
+  .inv-view { grid-template-columns: 1fr; overflow: auto; }
+  .inv-view-media { min-height: 40vh; max-height: 70vh; }
+  .inv-view-media img, .inv-view-media video { max-height: 70vh; }
+  .inv-view-txt { border-left: 0; border-top: 1px solid var(--line); padding-top: 20px; }
+  .inv-close { background: rgba(0, 0, 0, 0.6); padding: 6px 8px; }
+}
 @media (max-width: 760px) {
   .inv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .inv-txt { padding: 10px 10px 12px; }
