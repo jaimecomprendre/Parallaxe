@@ -272,6 +272,13 @@
      "type": "video",
      "version": "53903a0839343330418423857ca69be7",
      "w": 1080
+    },
+    "1lA27qXOvA90s-7WGYO-vk1XOTGOI1jKx": {
+     "base": "img-e60944a8ac",
+     "h": 2000,
+     "taken": "2026-10-25",
+     "version": "30a2508b8fa029f5c1c63bdd59009384",
+     "w": 1500
     }
    },
    "slug": "2026-10-dismal-x-prima-materia-x-59bel",
@@ -335,40 +342,44 @@
   },
   "1jRmURQMONWzjuoKGx08wlxKG9sex1X7U": {
    "files": {
-    "14VByKmkdGOF-1MgNMiAU0XvXsPuK7ccv": {
-     "base": "vid-e54919a1a4",
+    "1TQ4B4iYVwimzGCVpCx2l0FrMNohMIPby": {
+     "base": "img-2c5070b0cf",
+     "h": 1200,
+     "taken": null,
+     "version": "044ea66012c0e8002b23083a31733378",
+     "w": 1600
+    },
+    "1cJQPeCW6UQ8704JIKCFyMBw0IQkHl66m": {
+     "base": "vid-30e6c41206",
      "h": 1920,
      "taken": null,
      "type": "video",
-     "version": "389b53b65c184fce3ea85c89c955e130",
+     "version": "fd9c4b2c5d63623b4de76af5d106d37c",
      "w": 1080
     },
-    "1KIENnq_xQ4qkhC86AqZJVIgV9S60JI8q": {
-     "base": "vid-21e90eda29",
-     "h": 1024,
-     "taken": null,
-     "type": "video",
-     "version": "bdf7cbcb40a9adca30049354c4c53913",
-     "w": 576
-    },
-    "1UhPzu4UuQgF5Q2r8B675M0J3ZSsvobol": {
-     "base": "img-d54ba8b0ed",
-     "h": 2000,
-     "taken": "2026-11-28",
-     "version": "9f17067bbeeef8f260ec04538b6970fe",
-     "w": 2000
-    },
-    "1a4gGpGzGZOmetX75G7llir_zKLaBFRiJ": {
-     "base": "vid-e0e8362217",
+    "1iHjJaJsIk0Px_wPYnVqIz-vj5MC6jWWB": {
+     "base": "vid-3adabfab0f",
      "h": 1920,
      "taken": null,
      "type": "video",
-     "version": "ddd32ada0f6d7aa86eac304245a27b9c",
+     "version": "e50ad595cfb7c6b22ee2b3a1e44234d5",
      "w": 1080
+    },
+    "1qpfkVK5tTHyJpsqG9hoxYfr8yls5z1PN": {
+     "base": "vid-cd23eaa6cf",
+     "h": 1080,
+     "taken": null,
+     "type": "video",
+     "version": "085dd57839c44d67ed431a18389be5fb",
+     "w": 1920
     }
    },
    "slug": "2026-11-useless-seconds",
-   "text": {}
+   "text": {
+    "facts": {},
+    "intent": "Event: Useless Reccords\nLocation: Paris, Saint-Denis\nWith: Combeuil Audio\nDescription: Installation of our Home-made chandeliers",
+    "version": "2026-12-22T14:32:41.236Z"
+   }
   }
  }
 }
