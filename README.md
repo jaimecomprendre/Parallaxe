@@ -54,9 +54,9 @@ La page `materiel.html` affiche le Google Sheet **Inventaire**, protégé par un
 mot de passe. Chaque ligne devient une fiche. La première ligne du Sheet donne
 les colonnes :
 
-| Catégorie | Marque | Modèle | Quantité | Image | Image catalogue | Commentaire |
-|---|---|---|---|---|---|---|
-| Projecteurs | Coemar | PAR 64 | 24 | lien Drive (en action) | lien Drive (catalogue) | lampes CP62 |
+| Catégorie | Marque | Modèle | Quantité | Consommation | Commentaire | Image | Image Catalogue |
+|---|---|---|---|---|---|---|---|
+| Projecteurs | Coemar | PAR 64 | 24 | 1000 W | lampes CP62 | lien Drive (en action) | lien Drive (catalogue) |
 
 - **Image** : le matériel en action, affiché sur la fiche. **Image catalogue** :
   la photo catalogue, qui s'ouvre en grand au clic sur la fiche (les fiches sans
