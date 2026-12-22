@@ -84,6 +84,13 @@ window.PROJECTS = [
   "intent": "Event: Useless Reccords\nLocation: Paris, Saint-Denis\nWith: Combeuil Audio\nDescription: Installation of our Home-made chandeliers",
   "media": [
    {
+    "type": "image",
+    "src": "assets/prestations/2026-11-useless-seconds/img-2c5070b0cf.jpg",
+    "thumb": "assets/prestations/2026-11-useless-seconds/img-2c5070b0cf-t.jpg",
+    "w": 1600,
+    "h": 1200
+   },
+   {
     "type": "video",
     "src": "assets/prestations/2026-11-useless-seconds/vid-3adabfab0f.mp4",
     "poster": "assets/prestations/2026-11-useless-seconds/vid-3adabfab0f.jpg",
@@ -106,13 +113,6 @@ window.PROJECTS = [
     "thumb": "assets/prestations/2026-11-useless-seconds/vid-30e6c41206-t.jpg",
     "w": 1080,
     "h": 1920
-   },
-   {
-    "type": "image",
-    "src": "assets/prestations/2026-11-useless-seconds/img-2c5070b0cf.jpg",
-    "thumb": "assets/prestations/2026-11-useless-seconds/img-2c5070b0cf-t.jpg",
-    "w": 1600,
-    "h": 1200
    }
   ]
  },
@@ -124,6 +124,20 @@ window.PROJECTS = [
   "facts": {},
   "intent": "",
   "media": [
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97.jpg",
+    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97-t.jpg",
+    "w": 1500,
+    "h": 2000
+   },
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-736943a916.jpg",
+    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-736943a916-t.jpg",
+    "w": 1500,
+    "h": 2000
+   },
    {
     "type": "video",
     "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-607e7f1032.mp4",
@@ -139,20 +153,6 @@ window.PROJECTS = [
     "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-05bd7edeb3-t.jpg",
     "w": 1080,
     "h": 1920
-   },
-   {
-    "type": "image",
-    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97.jpg",
-    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97-t.jpg",
-    "w": 1500,
-    "h": 2000
-   },
-   {
-    "type": "image",
-    "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-736943a916.jpg",
-    "thumb": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-736943a916-t.jpg",
-    "w": 1500,
-    "h": 2000
    }
   ]
  },
@@ -164,6 +164,13 @@ window.PROJECTS = [
   "facts": {},
   "intent": "",
   "media": [
+   {
+    "type": "image",
+    "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/img-e60944a8ac.jpg",
+    "thumb": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/img-e60944a8ac-t.jpg",
+    "w": 1500,
+    "h": 2000
+   },
    {
     "type": "video",
     "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-ec3b64822a.mp4",
@@ -203,13 +210,6 @@ window.PROJECTS = [
     "thumb": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-94b341e7b0-t.jpg",
     "w": 1080,
     "h": 1920
-   },
-   {
-    "type": "image",
-    "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/img-e60944a8ac.jpg",
-    "thumb": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/img-e60944a8ac-t.jpg",
-    "w": 1500,
-    "h": 2000
    }
   ]
  },
@@ -376,15 +376,15 @@ window.HERO = [
  },
  {
   "slug": "2026-11-useless-seconds",
-  "src": "assets/prestations/2026-11-useless-seconds/vid-3adabfab0f.jpg"
+  "src": "assets/prestations/2026-11-useless-seconds/img-2c5070b0cf.jpg"
  },
  {
   "slug": "2026-11-distrikt-cabaret-sauvage",
-  "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/vid-607e7f1032.jpg"
+  "src": "assets/prestations/2026-11-distrikt-cabaret-sauvage/img-f70c085a97.jpg"
  },
  {
   "slug": "2026-10-dismal-x-prima-materia-x-59bel",
-  "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/vid-ec3b64822a.jpg"
+  "src": "assets/prestations/2026-10-dismal-x-prima-materia-x-59bel/img-e60944a8ac.jpg"
  },
  {
   "slug": "2026-09-p2z-cite-fertile",
