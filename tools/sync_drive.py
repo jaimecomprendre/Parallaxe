@@ -265,25 +265,110 @@ def walk(src, folder_id):
     return out
 
 
-FACT = re.compile(r"^\s*([^:\n]{1,32}?)\s*:\s*(?!//)(\S.*)$")
+FACT = re.compile(r"^\s*([^:\n]{1,32}?)\s*:\s*(?!//)(.*?)\s*$")   # « Clé : valeur », la valeur peut être à la ligne
+
+
+TEXT_V = 2   # version de la lecture des textes : la changer relit tous les Google Docs
+
+# les clés reconnues dans le Google Doc (comparées sans accents ni majuscules)
+TITLE_KEYS = ("title", "titre", "nom du projet", "projet", "project")
+DATE_KEYS = ("date", "annee", "year", "mois", "month")
+TEXT_KEYS = ("description", "descriptif", "texte", "text", "about", "a propos", "resume", "intention")
+
+MONTHS = {m: i + 1 for i, names in enumerate((
+    ("janvier", "january", "jan"), ("fevrier", "february", "feb", "fev"), ("mars", "march", "mar"),
+    ("avril", "april", "apr", "avr"), ("mai", "may"), ("juin", "june", "jun"),
+    ("juillet", "july", "jul", "juil"), ("aout", "august", "aug"), ("septembre", "september", "sep", "sept"),
+    ("octobre", "october", "oct"), ("novembre", "november", "nov"), ("decembre", "december", "dec"),
+)) for m in names}
+
+
+def parse_date(v):
+    """« Décembre 2025 », « 12/2025 », « 2025-12 », « 14 décembre 2025 », « 2025 » :
+    (année, « AAAA-MM » ou None), ou None si aucune année n'y est."""
+    f = fold(v)
+    y = YEAR.search(f)
+    if not y:
+        return None
+    year = int(y.group(1))
+    month = None
+    for w in re.findall(r"[a-z]+", f):
+        if w in MONTHS:
+            month = MONTHS[w]
+            break
+    if month is None:
+        m = re.search(r"(?<!\d)((?:19|20)\d{2})[\-/.](\d{1,2})(?!\d)", f) \
+            or re.search(r"(?<!\d)(\d{1,2})[\-/.]((?:19|20)\d{2})(?!\d)", f) \
+            or re.search(r"(?<!\d)\d{1,2}[\-/.](\d{1,2})[\-/.]((?:19|20)\d{2})(?!\d)", f)
+        if m:
+            a, b = m.groups()
+            n = int(b) if len(a) == 4 else int(a)
+            month = n if 1 <= n <= 12 else None
+    return year, ("%d-%02d" % (year, month) if month else None)
 
 
 def parse_text(raw):
-    """Le texte de la prestation. Un premier bloc de lignes « Clé : valeur »,
-    suivi d'une ligne vide, devient la fiche (Lieu, Date, Équipe...) ;
-    le reste est la description."""
-    t = raw.decode("utf-8-sig", errors="replace").replace("\r\n", "\n").replace("\r", "\n").strip()
-    facts = {}
-    blocks = re.split(r"\n[ \t]*\n", t, maxsplit=1)
-    if len(blocks) == 2:
-        lines = [l for l in blocks[0].split("\n") if l.strip()]
-        if lines and all(FACT.match(l) for l in lines):
-            for l in lines:
-                k, v = FACT.match(l).groups()
-                facts[k.strip()] = v.strip()
-            t = blocks[1]
-    paras = [re.sub(r"[ \t]*\n[ \t]*", "\n", p).strip() for p in re.split(r"\n[ \t]*\n", t)]
-    return facts, "\n\n".join(p for p in paras if p)
+    """Le texte de la prestation (le Google Doc du dossier Selection), sous la forme :
+
+        Title: Hors Sol
+        Date: Décembre 2025
+        Event: Useless Records
+        Location: Paris, Saint-Denis
+        With: Combeuil Audio
+        Description: Installation of our home-made chandeliers…
+
+    Title remplace le nom du dossier, Date sa date ; Description (sur une ou
+    plusieurs lignes, jusqu'à la fin ou la clé suivante) est le texte ; toutes les
+    autres lignes « Clé: valeur » forment la fiche, dans l'ordre du document.
+    Un texte libre sans clé, ou après une ligne vide sous la fiche, est la description.
+    Renvoie (fiche, description, {"title", "year", "month"} trouvés)."""
+    t = raw.decode("utf-8-sig", errors="replace").replace("\r\n", "\n").replace("\r", "\n").replace("\u00a0", " ")
+    facts, meta, desc = {}, {}, []
+    cur = None          # la clé en cours : une ligne sans clé la continue
+    blank = False
+    for line in t.split("\n"):
+        if not line.strip():
+            blank = True
+            if cur == "desc":
+                desc.append("")
+            continue
+        m = FACT.match(line)
+        key = m and m.group(1).strip()
+        # une clé : quelques mots, sans chiffre (« Concert à 20:00 » n'en est pas une). Dans
+        # la description, seules Title, Date, Description, ou une clé après une ligne vide,
+        # en sortent : « Note : … » au milieu du texte reste dans le texte.
+        if key and len(key.split()) <= 4 and not re.search(r"\d", key) \
+                and (cur != "desc" or blank or fold(key) in TITLE_KEYS + DATE_KEYS + TEXT_KEYS):
+            k, v = fold(key), m.group(2).strip()
+            blank = False
+            if k in TEXT_KEYS:
+                cur = "desc"
+                if desc and desc[-1]:
+                    desc.append("")
+                if v:
+                    desc.append(v)
+            elif k in TITLE_KEYS:
+                meta["title"], cur = v, None
+            elif k in DATE_KEYS and parse_date(v):
+                meta["year"], meta["month"] = parse_date(v)
+                cur = None
+            else:
+                facts[key] = v
+                cur = key
+            continue
+        text = line.strip()
+        if cur == "desc" or cur is None or blank:
+            # la description, ou un texte libre (après une ligne vide sous la fiche)
+            if cur != "desc" and desc and desc[-1]:
+                desc.append("")
+            cur = "desc"
+            desc.append(text)
+        else:
+            facts[cur] = (facts[cur] + " " + text).strip()   # une valeur de la fiche sur deux lignes
+        blank = False
+    facts = {k: v for k, v in facts.items() if v}
+    paras = re.split(r"\n\s*\n", "\n".join(desc).strip())
+    return facts, "\n\n".join(p.strip() for p in paras if p.strip()), meta
 
 
 YEAR = re.compile(r"(?<!\d)((?:19|20)\d{2})(?!\d)")
@@ -496,15 +581,24 @@ def sync_prestations(src, root_id, state):
                 os.remove(os.path.join(dest, fname))
 
         text = prev.get("text") or {}
-        if texts and text.get("version") != texts[0]["version"]:
-            facts, intent = parse_text(src.read(texts[0]))
-            text = {"version": texts[0]["version"], "facts": facts, "intent": intent}
+        if texts and (text.get("version") != texts[0]["version"] or text.get("v") != TEXT_V):
+            facts, intent, doc = parse_text(src.read(texts[0]))
+            text = {"version": texts[0]["version"], "v": TEXT_V, "facts": facts, "intent": intent, "doc": doc}
         elif not texts:
             text = {}
         facts = dict(text.get("facts", {}))
+        # le Google Doc a le dernier mot sur le titre et la date du dossier
+        doc = text.get("doc", {})
+        if doc.get("title"):
+            title = doc["title"]
+        if doc.get("year"):
+            month = doc.get("month")
+            year_doc = doc["year"]
+        else:
+            year_doc = None
 
         dates = sorted(d for d in (x.get("taken") for x in done.values()) if d)
-        year = int(month[:4]) if month else None
+        year = year_doc or (int(month[:4]) if month else None)
         for k in list(facts):
             if k.lower() in YEAR_KEYS and YEAR.search(facts[k]):
                 year = year or int(YEAR.search(facts[k]).group(1))

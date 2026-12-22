@@ -30,21 +30,28 @@ Prestations/
   de la photo ou de la vidéo, par exemple `03-scène crédit:Luc Bertrand.jpg`.
 - Les vidéos (MP4, MOV…) sont converties pour le web et passent en boucle, sans le son.
   Une vidéo de plus de 90 Mo après conversion est ignorée.
-- Le fichier texte peut commencer par une petite fiche, séparée de la
-  description par une ligne vide :
+- Le Google Doc (ou .txt) de `Selection` donne la fiche de la prestation, une
+  information par ligne, sous la forme `Clé: valeur` :
 
   ```
-  Lieu : Château de la Ferté-Vidame
-  Équipe : Paralläxe, Nico Daydreams
-  Année : 2025
-
-  Pour cette édition, nous avons…
+  Title: Useless Seconds
+  Date: Décembre 2025
+  Event: Useless Records
+  Location: Paris, Saint-Denis
+  With: Combeuil Audio
+  Description: Installation of our home-made chandeliers…
   ```
 
-  Une ligne vide entre deux paragraphes de la description crée un nouveau paragraphe.
-- La date vient du nom du dossier (`202612` → « Décembre 2026 »). Sans date dans
-  le nom, l'année est prise dans la fiche (`Année :`), sinon dans la date des photos. Les prestations sont classées de la plus récente
-  à la plus ancienne.
+  - **Title** (ou Titre) remplace le nom du dossier ; **Date** remplace sa date
+    (`Décembre 2025`, `12/2025`, `2025-12`, `14 décembre 2025`, ou juste `2025`).
+    Les deux sont facultatives : sans elles, ce sont celles du dossier.
+  - **Description** est le texte de la prestation : tout ce qui suit, sur une ou
+    plusieurs lignes, jusqu'à la fin du document. Une ligne vide crée un nouveau paragraphe.
+  - Toutes les autres lignes (Event, Location, With, Role, Light crew…) forment le
+    tableau de la fiche, dans l'ordre du document, avec la clé écrite telle quelle.
+- La date vient du Google Doc (`Date:`), sinon du nom du dossier (`202612` →
+  « Décembre 2026 »), sinon de la date des photos. Les prestations sont classées
+  de la plus récente à la plus ancienne.
 - Renommer un dossier renomme la prestation, le supprimer la retire du site.
   Un dossier sans photo ni vidéo est ignoré, comme un dossier dont le nom commence par `_`.
 

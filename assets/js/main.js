@@ -858,7 +858,7 @@
   const works = document.querySelector(".works");
   const panel = document.querySelector(".panel");
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const place = (p) => { const f = p.facts; return f.Event || f["Événement"] || f.Place || f.Lieu || f.Type || ""; };
+  const place = (p) => { const f = p.facts; return f.Event || f["Événement"] || f.Location || f.Place || f.Lieu || f.Type || ""; };
 
   // the wall shows one tile per prestation: its cover (first file; for a video, its first frame)
   const stills = (p) => {
