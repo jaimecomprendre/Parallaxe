@@ -162,6 +162,24 @@
       evenStems(k, cov);
       roundDots(k);
 
+      // lamp title: the word in finer pixels, four per lamp where the letters cover them;
+      // after the intro loader they gather into the lamps ([cell, dx, dy], dx/dy in cells)
+      if (lamps) {
+        const sub = [];
+        for (let c = 0; c < ink.length; c++) {
+          if (!ink[c]) continue;
+          const i = c % cols, j = (c - i) / cols, h = pitch * S / 4, mine = [];
+          for (const [dx, dy] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]]) {
+            const cx = (ox + (i + dx) * pitch) * S, cy = (oy + (j + dy) * pitch) * S;
+            const x0 = clampX(cx - h), x1 = clampX(cx + h), y0 = clampY(cy - h), y1 = clampY(cy + h);
+            const n = (x1 - x0) * (y1 - y0);
+            if (n > 0 && area(x0, y0, x1, y1) / (255 * n) > 0.5) mine.push(c, dx, dy);
+          }
+          sub.push(...(mine.length ? mine : [c, -0.25, -0.25, c, 0.25, -0.25, c, -0.25, 0.25, c, 0.25, 0.25]));
+        }
+        fine = Float32Array.from(sub);
+      }
+
       // the lit LEDs snap to the grid: move the grid so that they sit exactly in the middle
       if (center) {
         let minI = cols, maxI = -1, minJ = rows, maxJ = -1;
@@ -371,13 +389,17 @@
     // during the intro loader the lamps stay off; they strike up when it hands over
     // (Infinity: waiting for the loader; -Infinity: no loader, the lamps are simply on)
     let revealAt = document.documentElement.classList.contains("intro-playing") ? Infinity : -Infinity;
-    window.addEventListener("parallaxe:intro", () => { if (revealAt === Infinity) revealAt = performance.now(); });
+    window.addEventListener("parallaxe:intro", () => {
+      if (revealAt !== Infinity) return;
+      revealAt = performance.now();
+      sparks.length = 0; grains.length = 0;   // none piled up unseen during the intro
+    });
     /* After the intro loader (assets/js/loader.js): its solid word gives way to the same
        word as full squares, edge to edge, one per lamp; each square then shrinks and
        rounds into its lamp at its own moment, as if the word broke up into points. */
-    const DISSOLVE = { spread: 650, shrink: 650 };
+    const DISSOLVE = { fadeIn: 250, spread: 1100, shrink: 1000 };
     const REVEAL = DISSOLVE.spread + DISSOLVE.shrink;
-    let revealDelay = new Float32Array(0);
+    let revealDelay = new Float32Array(0), fine = new Float32Array(0);
 
     // colour of a glowing filament at T kelvin (Tanner Helland's fit of the black body)
     function kelvin(T) {
@@ -464,7 +486,8 @@
       const since = revealAt === Infinity ? -1 : now - revealAt;
       const r = since < 0 ? 0 : Math.min(1, since / REVEAL);
       const G = r * r * (3 - 2 * r);
-      const squares = since >= 0 && since < REVEAL ? [] : null;   // [x, y, progress] of the word's squares
+      const dissolving = since >= 0 && since < REVEAL;
+      const prog = dissolving ? new Float32Array(cols * rows).fill(1) : null;   // per cell: 0 whole pixels … 1 lamp
       const put = (x, y, v, g = G) => {
         const k = Math.round(v * g * LV);
         if (k >= 1) L.lit.drawImage(lampOn[Math.min(LV, k) - 1], x * dpr - half, y * dpr - half);
@@ -511,10 +534,10 @@
         let v = level[n];
         v = reduce ? a : v + (a - v) * (a > v ? up : down);
         level[n] = v;
-        if (squares && logo) {
-          // this lamp's square: whole until its moment, then shrinking into the lamp
+        if (dissolving && logo) {
+          // this lamp's pixels: whole until its moment, then gathering into the lamp
           const u = Math.max(0, Math.min(1, (since - revealDelay[n]) / DISSOLVE.shrink));
-          if (u < 1) squares.push(x, y, u);
+          prog[c] = u;
           put(x, y, v, u * u * (3 - 2 * u));
         } else put(x, y, v);
         // the beam of a lamp comes up under the mouse and lingers a little after it
@@ -553,21 +576,30 @@
       ctx.drawImage(board, 0, 0);
       ctx.globalCompositeOperation = "lighter";
       ctx.drawImage(L.litCanvas, 0, 0);
-      if (squares && squares.length) {
-        // a full square (pitch wide) becomes the lit lens of the lamp (a disc), then lets it show
+      if (dissolving) {
+        // the word in fine square pixels, edge to edge; each one moves to the middle of its
+        // lamp while it shrinks and rounds into the lamp's lit lens, then lets the lamp show
         ctx.globalCompositeOperation = "source-over";
         ctx.fillStyle = "#fff";
-        const dot = pitch * 0.32 * 0.9 * 2;
-        for (let q = 0; q < squares.length; q += 3) {
-          const u = squares[q + 2], e = u * u * (3 - 2 * u);
-          const side = (pitch + (dot - pitch) * e) * dpr, rr = side / 2 * e;
-          const cx = squares[q] * dpr, cy = squares[q + 1] * dpr;
-          ctx.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(cx - side / 2, cy - side / 2, side, side, rr);
-          else ctx.rect(cx - side / 2, cy - side / 2, side, side);
-          ctx.fill();
+        const dot = pitch * 0.32 * 0.9 * 2, half = pitch / 2, fadeIn = Math.min(1, since / DISSOLVE.fadeIn);
+        const whole = new Path2D(), add = (p, cx, cy, side, rr) => {
+          if (p.roundRect && rr > 0.05) p.roundRect(cx - side / 2, cy - side / 2, side, side, rr);
+          else p.rect(cx - side / 2, cy - side / 2, side, side);
+        };
+        for (let q = 0; q < fine.length; q += 3) {
+          const c = fine[q], u = prog[c];
+          if (u >= 1) continue;
+          const i = c % cols, j = (c - i) / cols, e = u * u * (3 - 2 * u);
+          const x = ox + (i + fine[q + 1] * (1 - e)) * pitch, y = oy + (j + fine[q + 2] * (1 - e)) * pitch;
+          const side = (half + (dot - half) * e) * dpr, rr = side / 2 * e;
+          if (u < 0.7) { add(whole, x * dpr, y * dpr, side, rr); continue; }
+          ctx.globalAlpha = fadeIn * (1 - (u - 0.7) / 0.3);
+          const one = new Path2D();
+          add(one, x * dpr, y * dpr, side, rr);
+          ctx.fill(one);
         }
+        ctx.globalAlpha = fadeIn;
+        ctx.fill(whole);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "lighter";
       }
@@ -684,8 +716,9 @@
           sy = H * (0.45 + 0.18 * Math.sin(k * 1.6));
         }
         if (!reduce) {
-          if (t > next && grains.length < (lamps ? 60 : 16)) { loosen(t); next = t + (lamps ? rand(200, 550) : rand(700, 1600)); }
-          if (lamps && t > nextSpark && sparks.length < 90) { spark(t); nextSpark = t + rand(50, 220); }
+          const waiting = lamps && revealAt === Infinity;   // the intro loader is still on
+          if (!waiting && t > next && grains.length < (lamps ? 60 : 16)) { loosen(t); next = t + (lamps ? rand(200, 550) : rand(700, 1600)); }
+          if (!waiting && lamps && t > nextSpark && sparks.length < 90) { spark(t); nextSpark = t + rand(50, 220); }
           advance(t);
         }
         draw(t);
