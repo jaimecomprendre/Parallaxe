@@ -25,7 +25,7 @@
   const root = document.createElementNS(NS, "svg");
   box.appendChild(root);
   document.body.appendChild(box);
-  html.classList.add("intro");
+  html.classList.add("intro-playing");   // not "intro": that class styles the line of text on the home page
   // no scrolling under it, without hiding the scrollbar: hiding it would widen the
   // page, and the lamp title would move when it comes back
   const still = (e) => e.preventDefault();
@@ -179,7 +179,7 @@
   function finish() {
     if (done) return;
     done = true;
-    html.classList.remove("intro");
+    html.classList.remove("intro-playing");
     removeEventListener("wheel", still);
     removeEventListener("touchmove", still);
     if (mode === "home") {

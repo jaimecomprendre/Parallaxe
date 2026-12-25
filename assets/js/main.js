@@ -367,7 +367,7 @@
     // beams: only where the mouse passes over the lamp title (hx, hy: the mouse, or null)
     let beamLv = new Float32Array(0), hx = null, hy = null;
     // during the intro loader the lamps stay off; they strike up when it hands over
-    let revealAt = document.documentElement.classList.contains("intro") ? Infinity : 0;
+    let revealAt = document.documentElement.classList.contains("intro-playing") ? Infinity : 0;
     window.addEventListener("parallaxe:intro", () => { if (revealAt === Infinity) revealAt = performance.now(); });
     const REVEAL = 900;
 
