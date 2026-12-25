@@ -123,11 +123,13 @@
       o.textBaseline = "alphabetic";
       o.textAlign = center ? "center" : "left";
       const top = (H - padBottom - mt.h) / 2;
+      let word = null;   // the first line as text: font size, left end of the text, baseline
       lines.forEach((ln, i) => {
         // centre the ink of the letters, not their advance box (side bearings differ)
         const m = o.measureText(ln);
         const x = center ? W / 2 - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2 : padX;
         o.fillText(ln, x, top + mt.asc + i * fs * lh);
+        if (i === 0) word = { text: ln, fs, x: center ? x - m.width / 2 : x, y: top + mt.asc };
       });
 
       // coverage of each cell, from a summed-area table of the alpha channel
@@ -168,12 +170,12 @@
           if (i < minI) minI = i; if (i > maxI) maxI = i; if (j < minJ) minJ = j; if (j > maxJ) maxJ = j;
         }
         if (maxI >= 0) {
+          const ox0 = ox, oy0 = oy;
           ox += W / 2 - (ox + (minI + maxI) / 2 * pitch);
           if (spot) oy += (H - padBottom) / 2 - (oy + (minJ + maxJ) / 2 * pitch);
-          // where the lit word sits, in CSS px of the canvas: the intro loader lands its
-          // own word there before handing over to the lamps (assets/js/loader.js)
-          canvas.inkBox = { x0: ox + (minI - 0.5) * pitch, x1: ox + (maxI + 0.5) * pitch,
-            y0: oy + (minJ - 0.5) * pitch, y1: oy + (maxJ + 0.5) * pitch };
+          // where the lit word sits, as text in CSS px of the canvas (moved with the grid):
+          // the intro loader writes the same word there before handing over to the lamps
+          if (word) canvas.word = { ...word, x: word.x + ox - ox0, y: word.y + oy - oy0 };
         }
       }
 
