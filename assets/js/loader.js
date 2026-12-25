@@ -186,13 +186,13 @@
     removeEventListener("wheel", still);
     removeEventListener("touchmove", still);
     if (mode === "home") {
-      // the black falls away around the word, and, overlapping it, the word gives way
-      // to the lamps: they strike up on the same curve and in the same time as it fades
+      // the black falls away around the word; meanwhile the word hands over to the same
+      // word in squares on the lamp grid (main.js), which then breaks up into the lamps
       follow(FORMED);
       render(FORMED);
       box.classList.add("clear");
-      setTimeout(() => { follow(FORMED); handOver(); box.classList.add("out"); }, 350);
-      setTimeout(() => box.remove(), 350 + 1500);
+      setTimeout(() => { follow(FORMED); handOver(); box.classList.add("out"); }, 450);
+      setTimeout(() => box.remove(), 1200);   // once the black has fully gone (style.css: 1.1 s)
     } else {
       handOver();
       box.classList.add("out");

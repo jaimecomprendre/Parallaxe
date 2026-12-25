@@ -225,6 +225,8 @@
         level = new Float32Array((wall.i1 - wall.i0 + 1) * (wall.j1 - wall.j0 + 1));
         // no two halogen lamps burn exactly alike: each one gets its own slight power
         lampGain = new Float32Array(level.length).fill(1);
+        // after the intro loader, each lamp of the word turns from a square into its dot at its own moment
+        revealDelay = Float32Array.from(level, () => Math.random() * DISSOLVE.spread);
         beamLv = new Float32Array(level.length);
       } else if (ds.board !== "false") {
         const b = board.getContext("2d");
@@ -367,9 +369,15 @@
     // beams: only where the mouse passes over the lamp title (hx, hy: the mouse, or null)
     let beamLv = new Float32Array(0), hx = null, hy = null;
     // during the intro loader the lamps stay off; they strike up when it hands over
-    let revealAt = document.documentElement.classList.contains("intro-playing") ? Infinity : 0;
+    // (Infinity: waiting for the loader; -Infinity: no loader, the lamps are simply on)
+    let revealAt = document.documentElement.classList.contains("intro-playing") ? Infinity : -Infinity;
     window.addEventListener("parallaxe:intro", () => { if (revealAt === Infinity) revealAt = performance.now(); });
-    const REVEAL = 1400;   // the same as the loader word's fade (style.css, .loader.out svg)
+    /* After the intro loader (assets/js/loader.js): its solid word gives way to the same
+       word as full squares, edge to edge, one per lamp; each square then shrinks and
+       rounds into its lamp at its own moment, as if the word broke up into points. */
+    const DISSOLVE = { spread: 650, shrink: 650 };
+    const REVEAL = DISSOLVE.spread + DISSOLVE.shrink;
+    let revealDelay = new Float32Array(0);
 
     // colour of a glowing filament at T kelvin (Tanner Helland's fit of the black body)
     function kelvin(T) {
@@ -453,10 +461,12 @@
       L.lit.clearRect(0, 0, canvas.width, canvas.height);
       L.lit.globalCompositeOperation = "lighter";
       const half = lampS / 2;
-      const r = revealAt === Infinity ? 0 : Math.min(1, (now - revealAt) / REVEAL);
+      const since = revealAt === Infinity ? -1 : now - revealAt;
+      const r = since < 0 ? 0 : Math.min(1, since / REVEAL);
       const G = r * r * (3 - 2 * r);
-      const put = (x, y, v) => {
-        const k = Math.round(v * G * LV);
+      const squares = since >= 0 && since < REVEAL ? [] : null;   // [x, y, progress] of the word's squares
+      const put = (x, y, v, g = G) => {
+        const k = Math.round(v * g * LV);
         if (k >= 1) L.lit.drawImage(lampOn[Math.min(LV, k) - 1], x * dpr - half, y * dpr - half);
       };
       // the beams: one ray out of each lamp the mouse has passed over, pointing away
@@ -501,7 +511,12 @@
         let v = level[n];
         v = reduce ? a : v + (a - v) * (a > v ? up : down);
         level[n] = v;
-        put(x, y, v);
+        if (squares && logo) {
+          // this lamp's square: whole until its moment, then shrinking into the lamp
+          const u = Math.max(0, Math.min(1, (since - revealDelay[n]) / DISSOLVE.shrink));
+          if (u < 1) squares.push(x, y, u);
+          put(x, y, v, u * u * (3 - 2 * u));
+        } else put(x, y, v);
         // the beam of a lamp comes up under the mouse and lingers a little after it
         const want = v > 0.01 ? reach(x, y) : 0;
         let b = beamLv[n];
@@ -538,6 +553,24 @@
       ctx.drawImage(board, 0, 0);
       ctx.globalCompositeOperation = "lighter";
       ctx.drawImage(L.litCanvas, 0, 0);
+      if (squares && squares.length) {
+        // a full square (pitch wide) becomes the lit lens of the lamp (a disc), then lets it show
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = "#fff";
+        const dot = pitch * 0.32 * 0.9 * 2;
+        for (let q = 0; q < squares.length; q += 3) {
+          const u = squares[q + 2], e = u * u * (3 - 2 * u);
+          const side = (pitch + (dot - pitch) * e) * dpr, rr = side / 2 * e;
+          const cx = squares[q] * dpr, cy = squares[q + 1] * dpr;
+          ctx.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(cx - side / 2, cy - side / 2, side, side, rr);
+          else ctx.rect(cx - side / 2, cy - side / 2, side, side);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "lighter";
+      }
       // the rays pile up on their own layer (where they cross they get no brighter
       // than white), then the layer goes on at a fraction: the beams stay see-through
       if (anyBeam) {
