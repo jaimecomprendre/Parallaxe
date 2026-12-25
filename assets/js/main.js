@@ -170,6 +170,10 @@
         if (maxI >= 0) {
           ox += W / 2 - (ox + (minI + maxI) / 2 * pitch);
           if (spot) oy += (H - padBottom) / 2 - (oy + (minJ + maxJ) / 2 * pitch);
+          // where the lit word sits, in CSS px of the canvas: the intro loader lands its
+          // own word there before handing over to the lamps (assets/js/loader.js)
+          canvas.inkBox = { x0: ox + (minI - 0.5) * pitch, x1: ox + (maxI + 0.5) * pitch,
+            y0: oy + (minJ - 0.5) * pitch, y1: oy + (maxJ + 0.5) * pitch };
         }
       }
 
@@ -360,6 +364,10 @@
     let lampOff = null, lampOn = [], lampS = 0, lampGain = new Float32Array(0), level = new Float32Array(0), lastT = 0;
     // beams: only where the mouse passes over the lamp title (hx, hy: the mouse, or null)
     let beamLv = new Float32Array(0), hx = null, hy = null;
+    // during the intro loader the lamps stay off; they strike up when it hands over
+    let revealAt = document.documentElement.classList.contains("intro") ? Infinity : 0;
+    window.addEventListener("parallaxe:intro", () => { if (revealAt === Infinity) revealAt = performance.now(); });
+    const REVEAL = 900;
 
     // colour of a glowing filament at T kelvin (Tanner Helland's fit of the black body)
     function kelvin(T) {
@@ -443,8 +451,10 @@
       L.lit.clearRect(0, 0, canvas.width, canvas.height);
       L.lit.globalCompositeOperation = "lighter";
       const half = lampS / 2;
+      const r = revealAt === Infinity ? 0 : Math.min(1, (now - revealAt) / REVEAL);
+      const G = r * r * (3 - 2 * r);
       const put = (x, y, v) => {
-        const k = Math.round(v * LV);
+        const k = Math.round(v * G * LV);
         if (k >= 1) L.lit.drawImage(lampOn[Math.min(LV, k) - 1], x * dpr - half, y * dpr - half);
       };
       // the beams: one ray out of each lamp the mouse has passed over, pointing away
@@ -462,6 +472,7 @@
         return d >= 1 ? 0 : (1 - d * d) * (1 - d * d);
       };
       const feed = (x, y, v) => {
+        v *= G;
         if (v < 0.01 || !raySprite) return;
         let dx = x - vx, dy = y - vy;
         const d = Math.hypot(dx, dy);

@@ -533,7 +533,8 @@ img, video { display: block; max-width: 100%; }
 }
 
 /* intro loader (assets/js/loader.js) */
-.loader { position: fixed; inset: 0; z-index: 1000; background: #000; color: #fff; display: grid; place-items: center; cursor: pointer; transition: opacity .7s ease; }
+.loader { position: fixed; inset: 0; z-index: 1000; background: #000; color: #fff; display: grid; place-items: center; cursor: pointer; transition: opacity .7s ease, background-color .7s ease; }
 .loader svg { display: block; width: 100%; height: 100%; max-width: 1280px; }
+.loader.clear { background: transparent; pointer-events: none; transition: background-color .7s ease, opacity .9s ease; }
 .loader.out { opacity: 0; pointer-events: none; }
 html.intro { overflow: hidden; }

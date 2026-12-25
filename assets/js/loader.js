@@ -2,7 +2,12 @@
    Shown over the page on the first page of a visit (once per tab), played once
    until the word is formed, then faded out. A click or a key skips it. Not shown
    when the system asks for reduced motion, nor with ?nointro in the address.
-   Loaded as the first element of <body>, so it covers the page before it paints. */
+   Loaded as the first element of <body>, so it covers the page before it paints.
+
+   On the home page the word lands exactly on the lamp title (same width, same
+   baseline): the black falls away around it, then the lamps strike up while the
+   loader's word fades, as if it became the lamps. main.js waits for the
+   "parallaxe:intro" event before lighting them. */
 (function () {
   let seen = false;
   try { seen = sessionStorage.getItem("parallaxe-intro") === "1"; sessionStorage.setItem("parallaxe-intro", "1"); } catch (e) {}
@@ -33,19 +38,58 @@
  left.setAttribute('transform',`translate(${cx-90*(1-arrival)} 0)`);right.setAttribute('transform',`translate(${cx+90*(1-arrival)} 0)`);left.style.opacity=right.style.opacity=arrival;
 }
 
-  // the word is formed at 5.5 s: hold it a moment, then fade the intro out
+  // On the home page: scale and move the loader so that its finished word covers
+  // the lamp title, measured on the word as it is at the end of the animation.
+  let aligned = false;
+  function align(c) {
+    render(FORMED);
+    const word = [left, right, pivot].map((g) => g.getBoundingClientRect());
+    const L = Math.min(...word.map((r) => r.left)), R = Math.max(...word.map((r) => r.right));
+    const base = new DOMPoint(0, 410).matrixTransform(root.getScreenCTM()).y;   // the baseline in the drawing
+    render(0);
+    const svg = root.getBoundingClientRect(), cr = c.getBoundingClientRect(), b = c.inkBox;
+    const s = (b.x1 - b.x0) / (R - L);
+    const tx = cr.left + b.x0 - svg.left - s * (L - svg.left);
+    const ty = cr.top + b.y1 - svg.top - s * (base - svg.top);   // "Paralläxe" has no descender: its bottom is its baseline
+    root.style.transformOrigin = "0 0";
+    root.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+    aligned = true;
+  }
+  // wait (at most 1.5 s, the screen still black) for the lamp title to be laid out
+  function ready(now) {
+    const c = document.querySelector("canvas.led[data-lamp]");
+    if (c && c.inkBox) { align(c); return true; }
+    if (!c && document.readyState !== "loading") return true;   // not the home page
+    return now - waitFrom > 1500;
+  }
+
+  // the word is formed at 5.5 s: hold it a moment, then hand over to the page
   const FORMED = 5.5, HOLD = 0.45;
-  let start = null, done = false;
+  let start = null, waitFrom = null, done = false;
+  const handOver = () => window.dispatchEvent(new Event("parallaxe:intro"));
   function finish() {
     if (done) return;
     done = true;
     document.documentElement.classList.remove("intro");
-    box.classList.add("out");
-    setTimeout(() => box.remove(), 800);
+    if (aligned) {
+      // the black falls away around the word, then the word gives way to the lamps
+      render(FORMED);
+      box.classList.add("clear");
+      setTimeout(() => { handOver(); box.classList.add("out"); }, 700);
+      setTimeout(() => box.remove(), 1700);
+    } else {
+      handOver();
+      box.classList.add("out");
+      setTimeout(() => box.remove(), 800);
+    }
   }
   function tick(now) {
     if (done) return;
-    if (start === null) start = now;
+    if (start === null) {
+      if (waitFrom === null) waitFrom = now;
+      if (!ready(now)) { requestAnimationFrame(tick); return; }
+      start = now;
+    }
     const t = (now - start) / 1000;
     render(Math.min(t, FORMED));
     if (t < FORMED + HOLD) requestAnimationFrame(tick); else finish();
@@ -54,5 +98,5 @@
   requestAnimationFrame(tick);
   box.addEventListener("click", finish);
   window.addEventListener("keydown", finish, { once: true });
-  setTimeout(finish, 9000);   // never longer than that, whatever happens
+  setTimeout(finish, 10000);   // never longer than that, whatever happens
 })();
