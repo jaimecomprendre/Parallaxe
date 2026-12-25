@@ -3,10 +3,12 @@
 window.PROJECTS = [
  {
   "slug": "2026-12-hors-sol-trabendo",
-  "title": "Hors Sol Trabendo",
+  "title": "Hors-Sol",
   "year": 2026,
   "month": "2026-12",
-  "facts": {},
+  "facts": {
+   "Location": "Paris, Le Trabendo"
+  },
   "intent": "",
   "media": [
    {
@@ -35,10 +37,12 @@ window.PROJECTS = [
  },
  {
   "slug": "2026-12-la-culottee",
-  "title": "La Culottée",
+  "title": "La culottée",
   "year": 2026,
   "month": "2026-12",
-  "facts": {},
+  "facts": {
+   "Location": "Paris, La Station Gare Des Mines"
+  },
   "intent": "",
   "media": [
    {
@@ -77,11 +81,14 @@ window.PROJECTS = [
  },
  {
   "slug": "2026-11-useless-seconds",
-  "title": "Useless Seconds",
+  "title": "Useless seconds",
   "year": 2026,
   "month": "2026-11",
-  "facts": {},
-  "intent": "Event: Useless Reccords\nLocation: Paris, Saint-Denis\nWith: Combeuil Audio\nDescription: Installation of our Home-made chandeliers",
+  "facts": {
+   "Location": "Paris, Saint-Denis",
+   "With": "Combeuil Audio"
+  },
+  "intent": "",
   "media": [
    {
     "type": "image",
@@ -118,10 +125,12 @@ window.PROJECTS = [
  },
  {
   "slug": "2026-11-distrikt-cabaret-sauvage",
-  "title": "Distrikt Cabaret Sauvage",
+  "title": "Distrikt",
   "year": 2026,
   "month": "2026-11",
-  "facts": {},
+  "facts": {
+   "Location": "Paris, Le Cabaret Sauvage"
+  },
   "intent": "",
   "media": [
    {
@@ -158,10 +167,12 @@ window.PROJECTS = [
  },
  {
   "slug": "2026-10-dismal-x-prima-materia-x-59bel",
-  "title": "Dismal x Prima Materia x 59Bel",
+  "title": "DIsmal? x Prima Materia x 59Bel",
   "year": 2026,
   "month": "2026-10",
-  "facts": {},
+  "facts": {
+   "Location": "Paris, La Cité Fertile"
+  },
   "intent": "",
   "media": [
    {
@@ -215,10 +226,12 @@ window.PROJECTS = [
  },
  {
   "slug": "2026-09-p2z-cite-fertile",
-  "title": "P2Z Cité Fertile",
+  "title": "P2Z",
   "year": 2026,
   "month": "2026-09",
-  "facts": {},
+  "facts": {
+   "Location": "Paris, La Cité Fertile"
+  },
   "intent": "",
   "media": [
    {
@@ -249,7 +262,7 @@ window.PROJECTS = [
  },
  {
   "slug": "2026-09-komorebi",
-  "title": "Komorebi",
+  "title": "Komorebi 2026",
   "year": 2026,
   "month": "2026-09",
   "facts": {},
@@ -282,10 +295,13 @@ window.PROJECTS = [
  },
  {
   "slug": "2026-07-cp26",
-  "title": "CP26",
+  "title": "Chateau Perché 2026",
   "year": 2026,
   "month": "2026-07",
-  "facts": {},
+  "facts": {
+   "Stage": "Grenier Grivois",
+   "With": "Neighborhood"
+  },
   "intent": "",
   "media": [
    {
@@ -307,10 +323,12 @@ window.PROJECTS = [
  },
  {
   "slug": "2025-07-cp25",
-  "title": "CP25",
+  "title": "Chateau Perché 2025",
   "year": 2025,
   "month": "2025-07",
-  "facts": {},
+  "facts": {
+   "Stage": "Grande Muraille"
+  },
   "intent": "",
   "media": [
    {
@@ -339,7 +357,7 @@ window.PROJECTS = [
  },
  {
   "slug": "2023-07-cp23",
-  "title": "CP23",
+  "title": "Chateau Perché 2023",
   "year": 2023,
   "month": "2023-07",
   "facts": {},

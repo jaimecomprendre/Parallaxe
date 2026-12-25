@@ -93,7 +93,17 @@
     }
    },
    "slug": "2026-11-distrikt-cabaret-sauvage",
-   "text": {}
+   "text": {
+    "doc": {
+     "title": "Distrikt"
+    },
+    "facts": {
+     "Location": "Paris, Le Cabaret Sauvage"
+    },
+    "intent": "",
+    "v": 2,
+    "version": "2026-12-25T18:49:13.914Z"
+   }
   },
   "1Jf5M_Km9qcvlbDBXkstHr63yvMyTUCOX": {
    "files": {
@@ -114,7 +124,15 @@
     }
    },
    "slug": "2023-07-cp23",
-   "text": {}
+   "text": {
+    "doc": {
+     "title": "Chateau Perché 2023"
+    },
+    "facts": {},
+    "intent": "",
+    "v": 2,
+    "version": "2026-12-25T18:42:31.676Z"
+   }
   },
   "1KfNDTBywd473zOE8nbwFWqywyUC-_-gB": {
    "files": {
@@ -144,7 +162,17 @@
     }
    },
    "slug": "2026-09-p2z-cite-fertile",
-   "text": {}
+   "text": {
+    "doc": {
+     "title": "P2Z"
+    },
+    "facts": {
+     "Location": "Paris, La Cité Fertile"
+    },
+    "intent": "",
+    "v": 2,
+    "version": "2026-12-25T18:47:48.141Z"
+   }
   },
   "1Ly_JmjfN_869mc7CAnZfhbuHbrMEeATB": {
    "files": {
@@ -173,7 +201,15 @@
     }
    },
    "slug": "2026-09-komorebi",
-   "text": {}
+   "text": {
+    "doc": {
+     "title": "Komorebi 2026"
+    },
+    "facts": {},
+    "intent": "",
+    "v": 2,
+    "version": "2026-12-25T18:45:47.805Z"
+   }
   },
   "1OWKD5yGVqYlLxAEUdZYReR2dDT079GT1": {
    "files": {
@@ -208,7 +244,17 @@
     }
    },
    "slug": "2026-12-la-culottee",
-   "text": {}
+   "text": {
+    "doc": {
+     "title": "La culottée"
+    },
+    "facts": {
+     "Location": "Paris, La Station Gare Des Mines"
+    },
+    "intent": "",
+    "v": 2,
+    "version": "2026-12-25T18:50:09.761Z"
+   }
   },
   "1UnOKD7SGjXz0-U0S63Uiy3uYS-_aYOAy": {
    "files": {
@@ -229,7 +275,18 @@
     }
    },
    "slug": "2026-07-cp26",
-   "text": {}
+   "text": {
+    "doc": {
+     "title": "Chateau Perché 2026"
+    },
+    "facts": {
+     "Stage": "Grenier Grivois",
+     "With": "Neighborhood"
+    },
+    "intent": "",
+    "v": 2,
+    "version": "2026-12-25T18:45:18.520Z"
+   }
   },
   "1_hWe6SDYvlF1_AVpGOlIZce9TotQ07NP": {
    "files": {
@@ -282,7 +339,17 @@
     }
    },
    "slug": "2026-10-dismal-x-prima-materia-x-59bel",
-   "text": {}
+   "text": {
+    "doc": {
+     "title": "DIsmal? x Prima Materia x 59Bel"
+    },
+    "facts": {
+     "Location": "Paris, La Cité Fertile"
+    },
+    "intent": "",
+    "v": 2,
+    "version": "2026-12-25T18:48:48.015Z"
+   }
   },
   "1hIyOGK5VqDo_oEmqJyGAqqZDcUGD0RxT": {
    "files": {
@@ -310,7 +377,17 @@
     }
    },
    "slug": "2026-12-hors-sol-trabendo",
-   "text": {}
+   "text": {
+    "doc": {
+     "title": "Hors-Sol"
+    },
+    "facts": {
+     "Location": "Paris, Le Trabendo"
+    },
+    "intent": "",
+    "v": 2,
+    "version": "2026-12-25T18:49:40.244Z"
+   }
   },
   "1hSFWKFR8hUXM1RzLIPzf1lWCXz8gPnln": {
    "files": {
@@ -338,7 +415,17 @@
     }
    },
    "slug": "2025-07-cp25",
-   "text": {}
+   "text": {
+    "doc": {
+     "title": "Chateau Perché 2025"
+    },
+    "facts": {
+     "Stage": "Grande Muraille"
+    },
+    "intent": "",
+    "v": 2,
+    "version": "2026-12-25T18:44:45.878Z"
+   }
   },
   "1jRmURQMONWzjuoKGx08wlxKG9sex1X7U": {
    "files": {
@@ -376,9 +463,16 @@
    },
    "slug": "2026-11-useless-seconds",
    "text": {
-    "facts": {},
-    "intent": "Event: Useless Reccords\nLocation: Paris, Saint-Denis\nWith: Combeuil Audio\nDescription: Installation of our Home-made chandeliers",
-    "version": "2026-12-22T14:32:41.236Z"
+    "doc": {
+     "title": "Useless seconds"
+    },
+    "facts": {
+     "Location": "Paris, Saint-Denis",
+     "With": "Combeuil Audio"
+    },
+    "intent": "",
+    "v": 2,
+    "version": "2026-12-25T18:43:03.382Z"
    }
   }
  }
