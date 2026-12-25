@@ -82,10 +82,13 @@
   let render = null, laid = null;
   // lay the word out: on the home page where the lamp title is, elsewhere centred
   function layout(word) {
-    const W = innerWidth, H = innerHeight;
+    // the size of the loader itself, not of the window: innerWidth counts the scrollbar,
+    // and a drawing wider than its box would be shrunk to fit
+    const W = box.clientWidth, H = box.clientHeight;
     root.textContent = "";
     laid = word && word.canvas.word;
     root.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    root.setAttribute("preserveAspectRatio", "none");
     const m = document.createElement("canvas").getContext("2d");
     const text = word ? word.text : "Paralläxe";
     const iA = text.indexOf("ä");
