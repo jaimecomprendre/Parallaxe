@@ -25,7 +25,12 @@
   const root = document.createElementNS(NS, "svg");
   box.appendChild(root);
   document.body.appendChild(box);
-  html.classList.add("intro");   // no scrolling under it
+  html.classList.add("intro");
+  // no scrolling under it, without hiding the scrollbar: hiding it would widen the
+  // page, and the lamp title would move when it comes back
+  const still = (e) => e.preventDefault();
+  addEventListener("wheel", still, { passive: false });
+  addEventListener("touchmove", still, { passive: false });
 
   const ease = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   // the two lights: [time (s), left on, right on]
@@ -74,10 +79,12 @@
     });
   }
 
-  let render = null;
+  let render = null, laid = null;
   // lay the word out: on the home page where the lamp title is, elsewhere centred
   function layout(word) {
     const W = innerWidth, H = innerHeight;
+    root.textContent = "";
+    laid = word && word.canvas.word;
     root.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const m = document.createElement("canvas").getContext("2d");
     const text = word ? word.text : "Paralläxe";
@@ -151,6 +158,11 @@
   // wait (the screen black) for the font, and on the home page for the lamp title
   let fontReady = false;
   (document.fonts ? document.fonts.load("500 100px Geist") : Promise.resolve()).then(() => { fontReady = true; }, () => { fontReady = true; });
+  // the lamp title laid out again (a resize…): the word follows it
+  function follow(t) {
+    const c = mode === "home" && document.querySelector("canvas.led[data-lamp]");
+    if (c && c.word && c.word !== laid && layout({ ...c.word, canvas: c })) render(t);
+  }
   function ready(now) {
     if (!fontReady && now - waitFrom < 2500) return false;
     const c = document.querySelector("canvas.led[data-lamp]");
@@ -168,11 +180,14 @@
     if (done) return;
     done = true;
     html.classList.remove("intro");
+    removeEventListener("wheel", still);
+    removeEventListener("touchmove", still);
     if (mode === "home") {
       // the black falls away around the word, then the word gives way to the lamps
+      follow(FORMED);
       render(FORMED);
       box.classList.add("clear");
-      setTimeout(() => { handOver(); box.classList.add("out"); }, 700);
+      setTimeout(() => { follow(FORMED); handOver(); box.classList.add("out"); }, 700);
       setTimeout(() => box.remove(), 1700);
     } else {
       handOver();
@@ -190,6 +205,7 @@
       start = now;
     }
     const t = (now - start) / 1000;
+    follow(Math.min(t, FORMED));
     render(Math.min(t, FORMED));
     if (t < FORMED + HOLD) requestAnimationFrame(tick); else finish();
   }
