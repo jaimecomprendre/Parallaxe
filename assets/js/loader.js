@@ -183,12 +183,13 @@
     removeEventListener("wheel", still);
     removeEventListener("touchmove", still);
     if (mode === "home") {
-      // the black falls away around the word, then the word gives way to the lamps
+      // the black falls away around the word, and, overlapping it, the word gives way
+      // to the lamps: they strike up on the same curve and in the same time as it fades
       follow(FORMED);
       render(FORMED);
       box.classList.add("clear");
-      setTimeout(() => { follow(FORMED); handOver(); box.classList.add("out"); }, 700);
-      setTimeout(() => box.remove(), 1700);
+      setTimeout(() => { follow(FORMED); handOver(); box.classList.add("out"); }, 350);
+      setTimeout(() => box.remove(), 350 + 1500);
     } else {
       handOver();
       box.classList.add("out");

@@ -369,7 +369,7 @@
     // during the intro loader the lamps stay off; they strike up when it hands over
     let revealAt = document.documentElement.classList.contains("intro-playing") ? Infinity : 0;
     window.addEventListener("parallaxe:intro", () => { if (revealAt === Infinity) revealAt = performance.now(); });
-    const REVEAL = 900;
+    const REVEAL = 1400;   // the same as the loader word's fade (style.css, .loader.out svg)
 
     // colour of a glowing filament at T kelvin (Tanner Helland's fit of the black body)
     function kelvin(T) {
@@ -401,11 +401,11 @@
       g.beginPath(); g.arc(c, c, rc * 0.96, 0, 6.2832); g.stroke();
       disc(g, rc * 0.18, "rgba(90,84,78,0.3)");
 
-      // lit: about 3200 K at full power, down to a deep orange-red when dimmed
+      // lit: pure white, like the letters of the intro loader
       lampOn = [];
       for (let i = 1; i <= LV; i++) {
-        const a = i / LV, p = Math.pow(a, 0.6);
-        const glass = [255, 250, 244], fil = [255, 255, 255];   // white light
+        const a = i / LV;
+        const glass = [255, 255, 255], fil = [255, 255, 255];
         const k = sprite();
         g = k.getContext("2d");
         // halo spilling around the can
@@ -413,12 +413,12 @@
         gr.addColorStop(0, rgba(glass, 0.05 * a));
         gr.addColorStop(1, rgba(glass, 0));
         g.fillStyle = gr; g.fillRect(0, 0, lampS, lampS);
-        // the lens: hot centre, reflector, darker edge
+        // the lens: white almost to its rim, only the very edge softened
         gr = g.createRadialGradient(c, c, 0, c, c, rc * 0.9);
-        gr.addColorStop(0, rgba(fil, 0.3 + a));
-        gr.addColorStop(0.28, rgba(glass, 0.12 + 0.88 * a));
-        gr.addColorStop(0.72, rgba([glass[0] * 0.9, glass[1] * 0.72, glass[2] * 0.55], 0.06 + 0.6 * a));
-        gr.addColorStop(1, rgba([glass[0] * 0.6, glass[1] * 0.38, glass[2] * 0.25], 0.25 * a));
+        gr.addColorStop(0, rgba(fil, a));
+        gr.addColorStop(0.7, rgba(glass, a));
+        gr.addColorStop(0.88, rgba(glass, 0.85 * a));
+        gr.addColorStop(1, rgba(glass, 0.3 * a));
         disc(g, rc * 0.9, gr);
         // the stippled ring of the PAR lens
         g.strokeStyle = rgba(fil, 0.18 * a);
